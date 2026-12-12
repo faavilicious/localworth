@@ -21,7 +21,7 @@ main { max-width: 920px; margin: 0 auto; padding: 32px 16px 48px; }
 .search button { background: var(--accent-strong); color: var(--on-accent); border: none; font-weight: 600; cursor: pointer; }
 .search button:disabled { opacity: .6; cursor: default; }
 .search button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
-@media (max-width: 720px) { .search { grid-template-columns: 1fr 1fr; } .search input { grid-column: 1 / -1; } .search select { max-width: none; } }
+@media (max-width: 720px) { .search { grid-template-columns: minmax(0, 1fr) auto; } .search input { grid-column: 1 / -1; } .search select { max-width: none; min-width: 0; width: 100%; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 16px; }
 .label { margin: 0; color: var(--muted); }
 .big { margin: 4px 0; font-size: 44px; font-weight: 700; letter-spacing: -1px; word-break: break-word; }
@@ -59,7 +59,10 @@ footer a { color: var(--accent-text); }
   .big { font-size: 32px; }
   .card { padding: 16px; border-radius: 10px; }
   th.wide, td.wide { display: none; }
-  .narrow { display: block; font-weight: 400; }
+  .narrow { display: block; font-weight: 400; overflow-wrap: anywhere; }
+  table { table-layout: fixed; width: 100%; }
+  th:first-child, td:first-child { width: 48%; }
+  .token strong, .token span { overflow-wrap: anywhere; }
   th, td { padding: 9px 4px; }
   .token { gap: 8px; }
   .token .badge { margin-left: 4px; }
