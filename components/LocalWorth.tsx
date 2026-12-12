@@ -528,7 +528,7 @@ export default function LocalWorth() {
                 )}
                 .
               </p>
-              <table>
+              <table className="hard-table">
                 <tbody>
                   {hardShown.map((r) => (
                     <Fragment key={r.mint}>

@@ -264,3 +264,8 @@ html, body { overflow-x: clip; }
 .overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: center; }
 .overview-chart .label { margin-bottom: 6px; }
 @media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; gap: 8px; } .overview-chart .label { display: none; } }
+@media (max-width: 640px) {
+  .hard-table th:first-child, .hard-table td:first-child { width: 44%; }
+  .hard-table th:last-child, .hard-table td:last-child { width: auto; }
+  .hard-table td.num { white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
+}
