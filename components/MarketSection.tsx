@@ -66,7 +66,7 @@ function CoinCard({
         days={days}
         code={cur.code}
         unit={cur.unit}
-        height={big ? 230 : 170}
+        height={big ? 260 : 160}
         label={`${s.name} price over the last ${PERIOD[days]}`}
       />
       {s.approx && (
@@ -178,7 +178,7 @@ export default function MarketSection({
               days={days}
               code={cur.code}
               unit={cur.unit}
-              height={170}
+              height={160}
               label={`USDC and USDT price in ${curName} over the last ${PERIOD[days]}`}
             />
             <p className="muted small">

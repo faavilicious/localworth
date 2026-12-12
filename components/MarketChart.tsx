@@ -75,6 +75,7 @@ export default function MarketChart({
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
+          style={{ height }}
           role="img"
           aria-label={label}
           onPointerMove={onMove}

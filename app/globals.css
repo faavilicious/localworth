@@ -288,7 +288,7 @@ html, body { overflow-x: clip; }
 .market-legend li { margin: 2px 0; white-space: nowrap; }
 .mchart { margin: 0; }
 .mchart-box { position: relative; touch-action: pan-y; }
-.mchart svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+.mchart svg { width: 100%; display: block; cursor: crosshair; }
 .mline { stroke-width: 2.5; stroke-linejoin: round; }
 .mline.sol, .mline.usdc { stroke: var(--accent); }
 .mline.btc { stroke: #f7931a; }
@@ -305,4 +305,5 @@ html, body { overflow-x: clip; }
   .market-grid { grid-template-columns: 1fr; }
   .market-big .market-price { font-size: 32px; }
   .market-price { font-size: 24px; }
+  .mchart svg { max-height: 200px; }
 }
