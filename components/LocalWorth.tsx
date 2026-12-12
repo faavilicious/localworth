@@ -25,6 +25,8 @@ export default function LocalWorth() {
   const [data, setData] = useState<PortfolioResponse | null>(null);
   const [history, setHistory] = useState<HistoryPoint[] | null>(null);
   const [loading, setLoading] = useState(false);
+  // A shared link opens straight to a wallet, so skip the home page while it loads.
+  const [linked, setLinked] = useState(!!params.get("address"));
   const [error, setError] = useState("");
   const [showUnpriced, setShowUnpriced] = useState(false);
   const [showHard, setShowHard] = useState(false);
@@ -74,6 +76,7 @@ export default function LocalWorth() {
         setError(e instanceof Error ? e.message : "Something went wrong.");
       } finally {
         setLoading(false);
+        setLinked(false);
       }
     },
     [router],
@@ -161,7 +164,7 @@ export default function LocalWorth() {
             Local<span>Worth</span>
           </span>
         </h1>
-        {data || loading ? (
+        {data || loading || linked ? (
           <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
         ) : (
           <div className="hero">
@@ -367,7 +370,7 @@ export default function LocalWorth() {
 
       <AlertsCard alerts={al.alerts} prices={al.prices} permission={al.permission} units={units} onRemove={al.remove} />
 
-      {!data && !loading && (
+      {!data && !loading && !linked && (
         <Landing
           onTry={() => {
             setAddress(EXAMPLE_WALLET);
