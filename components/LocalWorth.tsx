@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Logo from "./Logo";
+import ShareCard from "./ShareCard";
 import { AlertForm, AlertHits, AlertsCard, useAlerts } from "./Alerts";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
@@ -227,6 +228,8 @@ export default function LocalWorth() {
               {aiText ? "Written by Claude from the numbers on this page. " : ""}Not financial advice. {CREDIT}
             </p>
           </div>
+
+          <ShareCard data={data} />
 
           <div className="card">
             <h2>
