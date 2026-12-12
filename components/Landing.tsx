@@ -14,36 +14,70 @@ const FEATURES: { title: string; text: string; icon: string }[] = [
 // A well-known public wallet, used only as an example.
 export const EXAMPLE_WALLET = "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY";
 
-export default function Landing({ onTry }: { onTry: () => void }) {
-  return (
-    <section className="landing">
-      <p className="try">
-        No wallet handy?{" "}
-        <button type="button" className="link" onClick={onTry}>
-          Try an example wallet
-        </button>
-      </p>
+const STATS: { big: string; text: string }[] = [
+  { big: "About 80", text: "currencies, from naira to pesos" },
+  { big: "Any", text: "Solana token, even tiny new ones" },
+  { big: "5", text: "wallets added together at once" },
+  { big: "0", text: "sign-ups, keys or fees" },
+];
 
-      <div className="features">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="feature">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d={f.icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <h3>{f.title}</h3>
-            <p>{f.text}</p>
+const STEPS: { title: string; text: string }[] = [
+  {
+    title: "Paste or connect",
+    text: "Paste any Solana wallet address, or a few with commas, or connect yours. LocalWorth only reads the public address and never asks you to sign anything.",
+  },
+  {
+    title: "Pick your money",
+    text: "Choose from about 80 currencies. LocalWorth guesses yours from your browser and remembers your choice.",
+  },
+  {
+    title: "Scroll through it all",
+    text: "One page shows the total and today's change, a plain-words summary, every token with risk warnings and alerts, your watchlist and a card to share.",
+  },
+];
+
+// The home page parts shown under the search box before a wallet is loaded.
+export default function Landing() {
+  return (
+    <>
+      <section className="stats" aria-label="LocalWorth in numbers">
+        {STATS.map((s) => (
+          <div key={s.text} className="stat">
+            <p className="stat-big">{s.big}</p>
+            <p className="stat-text">{s.text}</p>
           </div>
         ))}
-      </div>
+      </section>
 
-      <div className="card intro">
-        <h2>How it works</h2>
-        <ol>
-          <li>Paste any Solana wallet address, or connect your wallet. LocalWorth only reads the public address and never asks you to sign anything. Got more than one wallet? Paste up to 5, separated by commas, to see them added together.</li>
-          <li>Pick your currency. LocalWorth guesses it from your browser and remembers your choice.</li>
-          <li>See every token priced in your money, with today&apos;s change, a 7-day chart and warnings on risky small tokens.</li>
+      <section id="features" className="landing-section">
+        <p className="eyebrow">Features</p>
+        <h2 className="section-title">Everything about a wallet, on one page</h2>
+        <div className="features">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="feature">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d={f.icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="how" className="landing-section">
+        <p className="eyebrow">How it works</p>
+        <h2 className="section-title">Three steps, no account</h2>
+        <ol className="steps">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="step">
+              <span className="step-num">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
         </ol>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
