@@ -27,6 +27,7 @@ export default function SiteFooter({ onJump }: { onJump: (id: string) => void })
           <a href="#how" onClick={go("how")}>How it works</a>
           <a href="#features" onClick={go("features")}>Features</a>
           <a href="#watchlist" onClick={go("watchlist")}>Watchlist</a>
+          <a href="#faq" onClick={go("faq")}>Questions</a>
         </div>
         <div>
           <p className="footer-head">Built with</p>

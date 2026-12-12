@@ -10,6 +10,7 @@ import TopNav, {
 import ExampleCard from "./ExampleCard";
 import SiteFooter from "./SiteFooter";
 import Landing, { EXAMPLE_WALLET } from "./Landing";
+import Faq from "./Faq";
 import { AlertForm, AlertHits, AlertsCard, useAlerts } from "./Alerts";
 import Watchlist from "./Watchlist";
 import PriceTicker from "./PriceTicker";
@@ -207,6 +208,7 @@ export default function LocalWorth() {
           { id: "how", label: "How it works" },
           { id: "features", label: "Features" },
           { id: "watchlist", label: "Watchlist" },
+          { id: "faq", label: "FAQ" },
         ]
       : [];
   const active = useActiveSection(links.map((l) => l.id));
@@ -590,6 +592,8 @@ export default function LocalWorth() {
           <ShareCard data={data} />
         </section>
       )}
+
+      {home && <Faq />}
 
       <SiteFooter
         onJump={(id) => {

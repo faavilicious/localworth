@@ -331,3 +331,15 @@ html, body { overflow-x: clip; }
   .lookup-facts { grid-template-columns: 1fr 1fr; }
   .lookup .market-head { flex-wrap: wrap; }
 }
+
+/* People also ask */
+.faq { display: grid; gap: 10px; max-width: 860px; }
+.faq-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; font-weight: 600; font-size: 17px; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary svg { flex: none; color: var(--muted); transition: transform .2s; }
+.faq-item[open] summary svg { transform: rotate(180deg); color: var(--accent-text); }
+.faq-item summary:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; border-radius: 14px; }
+.faq-item p { margin: 0; padding: 0 20px 18px; color: var(--muted); line-height: 1.6; }
+@media (max-width: 640px) { .faq-item summary { font-size: 16px; padding: 16px; } .faq-item p { padding: 0 16px 16px; } }
+@media (prefers-reduced-motion: reduce) { .faq-item summary svg { transition: none; } }
