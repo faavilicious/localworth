@@ -1,7 +1,12 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import ShareCard from "./ShareCard";
-import TopNav, { SectionBar, jumpTo, useActiveSection, type NavLink } from "./TopNav";
+import TopNav, {
+  SectionBar,
+  jumpTo,
+  useActiveSection,
+  type NavLink,
+} from "./TopNav";
 import ExampleCard from "./ExampleCard";
 import SiteFooter from "./SiteFooter";
 import Landing, { EXAMPLE_WALLET } from "./Landing";
@@ -38,11 +43,14 @@ export default function LocalWorth() {
   const [openRisk, setOpenRisk] = useState<string | null>(null);
   const [aiText, setAiText] = useState<string | null>(null);
   const [openAlert, setOpenAlert] = useState<string | null>(null);
-  const units: Record<string, string> = Object.fromEntries(currencies.map((c) => [c.code, c.unit]));
+  const units: Record<string, string> = Object.fromEntries(
+    currencies.map((c) => [c.code, c.unit]),
+  );
   const al = useAlerts(units);
 
   useEffect(() => {
-    if (!currency) setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
+    if (!currency)
+      setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
     fetch("/api/currencies")
       .then((r) => r.json())
       .then((j) => j.currencies && setCurrencies(j.currencies))
@@ -57,21 +65,31 @@ export default function LocalWorth() {
       setError("");
       setHistory(null);
       setAiText(null);
-      router.replace(`/?address=${encodeURIComponent(addr)}&currency=${cur}`, { scroll: false });
+      router.replace(`/?address=${encodeURIComponent(addr)}&currency=${cur}`, {
+        scroll: false,
+      });
       try {
-        const r = await fetch(`/api/portfolio?address=${encodeURIComponent(addr)}&currency=${cur}`);
+        const r = await fetch(
+          `/api/portfolio?address=${encodeURIComponent(addr)}&currency=${cur}`,
+        );
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || "Something went wrong.");
         setData(j);
         // Optional AI wording; the page has its own summary if this returns nothing.
-        fetch(`/api/summary?address=${encodeURIComponent(addr)}&currency=${cur}`)
+        fetch(
+          `/api/summary?address=${encodeURIComponent(addr)}&currency=${cur}`,
+        )
           .then((x) => x.json())
           .then((x) => x.text && setAiText(x.text))
           .catch(() => {});
         const top = (j.rows as Row[]).slice(0, 8);
         if (top.length) {
-          const tokens = top.map((t) => [t.mint, t.amount, j.pools?.[t.mint] || ""].join(":")).join(",");
-          fetch(`/api/history?currency=${cur}&days=7&tokens=${encodeURIComponent(tokens)}`)
+          const tokens = top
+            .map((t) => [t.mint, t.amount, j.pools?.[t.mint] || ""].join(":"))
+            .join(",");
+          fetch(
+            `/api/history?currency=${cur}&days=7&tokens=${encodeURIComponent(tokens)}`,
+          )
             .then((h) => h.json())
             .then((h) => setHistory(h.points || []))
             .catch(() => setHistory([]));
@@ -104,7 +122,9 @@ export default function LocalWorth() {
     const w = window as any;
     const provider = w.phantom?.solana ?? w.solflare ?? w.solana;
     if (!provider) {
-      setError("No Solana wallet found in this browser. Install Phantom or Solflare, or paste an address.");
+      setError(
+        "No Solana wallet found in this browser. Install Phantom or Solflare, or paste an address.",
+      );
       return;
     }
     try {
@@ -142,14 +162,17 @@ export default function LocalWorth() {
       <tr className="risk-row">
         <td colSpan={cols}>
           <p className="risk-title">
-            {r.risk.level === "high" ? "Warning signs" : "Something to watch"} for {r.symbol}:
+            {r.risk.level === "high" ? "Warning signs" : "Something to watch"}{" "}
+            for {r.symbol}:
           </p>
           <ul>
             {r.risk.reasons.map((x) => (
               <li key={x.kind}>{riskText(x, cur.code, cur.unit)}</li>
             ))}
           </ul>
-          <p className="muted small">A warning to look closer, not financial advice. {CREDIT}</p>
+          <p className="muted small">
+            A warning to look closer, not financial advice. {CREDIT}
+          </p>
         </td>
       </tr>
     );
@@ -157,7 +180,12 @@ export default function LocalWorth() {
 
   const cautionCount = data ? data.rows.filter((r) => r.risk).length : 0;
 
-  const cur = data?.currency ?? currencies.find((c) => c.code === currency) ?? { code: currency || "usd", name: "", unit: "" };
+  const cur = data?.currency ??
+    currencies.find((c) => c.code === currency) ?? {
+      code: currency || "usd",
+      name: "",
+      unit: "",
+    };
   const up = (data?.change24h ?? 0) >= 0;
   const wallets = data?.wallets ?? (data ? [data.address] : []);
 
@@ -167,7 +195,9 @@ export default function LocalWorth() {
         { id: "overview", label: "Total" },
         { id: "summary", label: "Summary" },
         { id: "tokens", label: "Tokens" },
-        ...(data.hardToSell.length ? [{ id: "hard", label: "Hard to sell" }] : []),
+        ...(data.hardToSell.length
+          ? [{ id: "hard", label: "Hard to sell" }]
+          : []),
         { id: "watchlist", label: "Watchlist" },
         { id: "share", label: "Share" },
       ]
@@ -190,7 +220,11 @@ export default function LocalWorth() {
     window.scrollTo({ top: 0 });
   }
 
-  const hardShown = data ? (showHard ? data.hardToSell : data.hardToSell.slice(0, 10)) : [];
+  const hardShown = data
+    ? showHard
+      ? data.hardToSell
+      : data.hardToSell.slice(0, 10)
+    : [];
 
   const searchForm = (
     <form
@@ -208,8 +242,14 @@ export default function LocalWorth() {
         spellCheck={false}
         autoComplete="off"
       />
-      <select aria-label="Currency" value={currency} onChange={(e) => changeCurrency(e.target.value)}>
-        {currencies.length === 0 && currency && <option value={currency}>{currency.toUpperCase()}</option>}
+      <select
+        aria-label="Currency"
+        value={currency}
+        onChange={(e) => changeCurrency(e.target.value)}
+      >
+        {currencies.length === 0 && currency && (
+          <option value={currency}>{currency.toUpperCase()}</option>
+        )}
         {currencies.map((c) => (
           <option key={c.code} value={c.code}>
             {c.code.toUpperCase()} · {c.name}
@@ -237,8 +277,9 @@ export default function LocalWorth() {
               Your Solana wallet, <span>in your own money.</span>
             </h1>
             <p className="hero-text">
-              See what any wallet is worth in naira, rupees, pesos or about 80 other currencies. Small long-tail tokens
-              included, with a warning when one looks risky.
+              See what any wallet is worth in naira, rupees, pesos or about 80
+              other currencies. Small long-tail tokens included, with a warning
+              when one looks risky.
             </p>
             {searchForm}
             <p className="try">
@@ -259,7 +300,10 @@ export default function LocalWorth() {
         </section>
       ) : (
         <header className="wallet-head">
-          <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
+          <p className="tagline">
+            What your Solana wallet is worth, in your own money. Small tokens
+            too.
+          </p>
           {searchForm}
         </header>
       )}
@@ -272,49 +316,78 @@ export default function LocalWorth() {
 
       {data && (
         <div className="results">
-          {data.sample && <p className="sample">Sample data for testing, not real prices.</p>}
+          {data.sample && (
+            <p className="sample">Sample data for testing, not real prices.</p>
+          )}
           <section id="overview" className="card total">
-            <p className="label">
-              {wallets.length > 1 ? `Value of ${wallets.length} wallets added together` : "Wallet value"} in{" "}
-              {cur.name || cur.code.toUpperCase()}
-            </p>
-            {wallets.length > 1 && (
-              <p className="wallet-chips">
-                {wallets.map((w) => (
-                  <span key={w} className="chip" title={w}>
-                    {shortAddress(w)}
-                  </span>
-                ))}
-              </p>
-            )}
-            <p className="big">{money(data.total, cur.code, cur.unit)}</p>
-            <p className={up ? "change up" : "change down"}>
-              {up ? "▲" : "▼"} {money(Math.abs(data.change24h), cur.code, cur.unit)} ({pct(data.change24hPct)}) in the last 24 hours
-            </p>
-            {cautionCount > 0 && (
-              <p className="risk-summary">
-                ⚠ {cautionCount} token{cautionCount > 1 ? "s" : ""} in {wallets.length > 1 ? "these wallets" : "this wallet"} show{cautionCount > 1 ? "" : "s"} warning signs
-                {data.riskyCount > 0 ? ` (${data.riskyCount} look${data.riskyCount > 1 ? "" : "s"} risky)` : ""}.{" "}
-                <a
-                  href="#tokens"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    jumpTo("tokens");
-                  }}
-                >
-                  See them in the token list
-                </a>
-              </p>
-            )}
-            {history === null ? <p className="muted">Loading chart…</p> : <Chart points={history} code={cur.code} unit={cur.unit} />}
+            <div className="overview-grid">
+              <div className="overview-num">
+                <p className="label">
+                  {wallets.length > 1
+                    ? `Value of ${wallets.length} wallets added together`
+                    : "Wallet value"}{" "}
+                  in {cur.name || cur.code.toUpperCase()}
+                </p>
+                {wallets.length > 1 && (
+                  <p className="wallet-chips">
+                    {wallets.map((w) => (
+                      <span key={w} className="chip" title={w}>
+                        {shortAddress(w)}
+                      </span>
+                    ))}
+                  </p>
+                )}
+                <p className="big">{money(data.total, cur.code, cur.unit)}</p>
+                <p className={up ? "change up" : "change down"}>
+                  {up ? "▲" : "▼"}{" "}
+                  {money(Math.abs(data.change24h), cur.code, cur.unit)} (
+                  {pct(data.change24hPct)}) in the last 24 hours
+                </p>
+                {cautionCount > 0 && (
+                  <p className="risk-summary">
+                    ⚠ {cautionCount} token{cautionCount > 1 ? "s" : ""} in{" "}
+                    {wallets.length > 1 ? "these wallets" : "this wallet"} show
+                    {cautionCount > 1 ? "" : "s"} warning signs
+                    {data.riskyCount > 0
+                      ? ` (${data.riskyCount} look${data.riskyCount > 1 ? "" : "s"} risky)`
+                      : ""}
+                    .{" "}
+                    <a
+                      href="#tokens"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        jumpTo("tokens");
+                      }}
+                    >
+                      See them in the token list
+                    </a>
+                  </p>
+                )}
+              </div>
+              <div className="overview-chart">
+                <p className="label small">Last 7 days</p>
+                {history === null ? (
+                  <p className="muted">Loading chart…</p>
+                ) : (
+                  <Chart points={history} code={cur.code} unit={cur.unit} />
+                )}
+              </div>
+            </div>
             <p className="credit">{CREDIT}</p>
           </section>
 
           <section id="summary" className="card summary">
             <h2>In plain words</h2>
-            {aiText ? <p>{aiText}</p> : <p>{summaryText(summaryFacts(data, history)).join(" ")}</p>}
+            {aiText ? (
+              <p>{aiText}</p>
+            ) : (
+              <p>{summaryText(summaryFacts(data, history)).join(" ")}</p>
+            )}
             <p className="credit">
-              {aiText ? "Written by Claude from the numbers on this page. " : ""}Not financial advice. {CREDIT}
+              {aiText
+                ? "Written by Claude from the numbers on this page. "
+                : ""}
+              Not financial advice. {CREDIT}
             </p>
           </section>
 
@@ -322,8 +395,12 @@ export default function LocalWorth() {
             <h2>
               Tokens <span className="muted">({data.rows.length} priced)</span>
             </h2>
-            <p className="muted small section-note">Tap a warning badge to see why, or the bell to set a price alert.</p>
-            {data.rows.length === 0 && <p className="muted">No priced tokens in this wallet.</p>}
+            <p className="muted small section-note">
+              Tap a warning badge to see why, or the bell to set a price alert.
+            </p>
+            {data.rows.length === 0 && (
+              <p className="muted">No priced tokens in this wallet.</p>
+            )}
             <table>
               <thead>
                 <tr>
@@ -340,10 +417,21 @@ export default function LocalWorth() {
                     <tr>
                       <td>
                         <div className="token">
-                          {r.image ? <img src={r.image} alt="" width={24} height={24} /> : <span className="dot-logo">{r.symbol[0]}</span>}
+                          {r.image ? (
+                            <img src={r.image} alt="" width={24} height={24} />
+                          ) : (
+                            <span className="dot-logo">{r.symbol[0]}</span>
+                          )}
                           <div>
                             <strong>{r.symbol}</strong>
-                            {r.longTail && <span className="badge" title="Small or newly listed token, priced from on-chain trading">long tail</span>}
+                            {r.longTail && (
+                              <span
+                                className="badge"
+                                title="Small or newly listed token, priced from on-chain trading"
+                              >
+                                long tail
+                              </span>
+                            )}
                             <RiskBadge r={r} />
                             <button
                               type="button"
@@ -351,7 +439,11 @@ export default function LocalWorth() {
                               aria-label={`Set a price alert for ${r.symbol}`}
                               aria-expanded={openAlert === r.mint}
                               title="Price alert"
-                              onClick={() => setOpenAlert(openAlert === r.mint ? null : r.mint)}
+                              onClick={() =>
+                                setOpenAlert(
+                                  openAlert === r.mint ? null : r.mint,
+                                )
+                              }
                             >
                               🔔
                             </button>
@@ -360,14 +452,21 @@ export default function LocalWorth() {
                         </div>
                       </td>
                       <td className="num wide">{amount(r.amount)}</td>
-                      <td className="num wide">{money(r.price, cur.code, cur.unit, { small: true })}</td>
+                      <td className="num wide">
+                        {money(r.price, cur.code, cur.unit, { small: true })}
+                      </td>
                       <td className="num">
                         {money(r.value, cur.code, cur.unit, { small: true })}
                         <div className="muted small narrow">
-                          {amount(r.amount)} × {money(r.price, cur.code, cur.unit, { small: true })}
+                          {amount(r.amount)} ×{" "}
+                          {money(r.price, cur.code, cur.unit, { small: true })}
                         </div>
                       </td>
-                      <td className={`num ${(r.change24hPct ?? 0) >= 0 ? "up" : "down"}`}>{pct(r.change24hPct)}</td>
+                      <td
+                        className={`num ${(r.change24hPct ?? 0) >= 0 ? "up" : "down"}`}
+                      >
+                        {pct(r.change24hPct)}
+                      </td>
                     </tr>
                     <RiskDetail r={r} cols={5} />
                     {openAlert === r.mint && (
@@ -388,15 +487,23 @@ export default function LocalWorth() {
             </table>
             {data.dustCount > 0 && (
               <p className="muted small">
-                {data.dustCount} tiny leftover{data.dustCount > 1 ? "s" : ""} worth less than one US cent hidden.
+                {data.dustCount} tiny leftover{data.dustCount > 1 ? "s" : ""}{" "}
+                worth less than one US cent hidden.
               </p>
             )}
             {data.unpriced.length > 0 && (
               <p className="muted small">
-                <button className="link" onClick={() => setShowUnpriced(!showUnpriced)}>
-                  {data.unpriced.length} token{data.unpriced.length > 1 ? "s" : ""} with no market price found
+                <button
+                  className="link"
+                  onClick={() => setShowUnpriced(!showUnpriced)}
+                >
+                  {data.unpriced.length} token
+                  {data.unpriced.length > 1 ? "s" : ""} with no market price
+                  found
                 </button>
-                {showUnpriced && <span>: {data.unpriced.map((u) => u.symbol).join(", ")}</span>}
+                {showUnpriced && (
+                  <span>: {data.unpriced.map((u) => u.symbol).join(", ")}</span>
+                )}
               </p>
             )}
             <p className="credit">{CREDIT}</p>
@@ -405,11 +512,21 @@ export default function LocalWorth() {
           {data.hardToSell.length > 0 && (
             <section id="hard" className="card">
               <h2>
-                Hard to sell <span className="muted">({data.hardToSell.length}, not counted in the total)</span>
+                Hard to sell{" "}
+                <span className="muted">
+                  ({data.hardToSell.length}, not counted in the total)
+                </span>
               </h2>
               <p className="muted small">
-                These tokens have a price, but almost nobody trades them, so you likely couldn&apos;t sell them for that much.
-                Their quoted value would be {money(data.hardToSell.reduce((s, r) => s + (r.value ?? 0), 0), cur.code, cur.unit)}.
+                These tokens have a price, but almost nobody trades them, so you
+                likely couldn&apos;t sell them for that much. Their quoted value
+                would be{" "}
+                {money(
+                  data.hardToSell.reduce((s, r) => s + (r.value ?? 0), 0),
+                  cur.code,
+                  cur.unit,
+                )}
+                .
               </p>
               <table>
                 <tbody>
@@ -422,7 +539,9 @@ export default function LocalWorth() {
                           <div className="muted small">{r.name}</div>
                         </td>
                         <td className="num">{amount(r.amount)}</td>
-                        <td className="num muted">{money(r.value, cur.code, cur.unit, { small: true })}</td>
+                        <td className="num muted">
+                          {money(r.value, cur.code, cur.unit, { small: true })}
+                        </td>
                       </tr>
                       <RiskDetail r={r} cols={3} />
                     </Fragment>
@@ -431,8 +550,13 @@ export default function LocalWorth() {
               </table>
               {data.hardToSell.length > 10 && (
                 <p className="muted small">
-                  <button className="link" onClick={() => setShowHard(!showHard)}>
-                    {showHard ? "Show fewer" : `Show all ${data.hardToSell.length}`}
+                  <button
+                    className="link"
+                    onClick={() => setShowHard(!showHard)}
+                  >
+                    {showHard
+                      ? "Show fewer"
+                      : `Show all ${data.hardToSell.length}`}
                   </button>
                 </p>
               )}
@@ -450,7 +574,13 @@ export default function LocalWorth() {
         </section>
       )}
 
-      <AlertsCard alerts={al.alerts} prices={al.prices} permission={al.permission} units={units} onRemove={al.remove} />
+      <AlertsCard
+        alerts={al.alerts}
+        prices={al.prices}
+        permission={al.permission}
+        units={units}
+        onRemove={al.remove}
+      />
 
       {data && (
         <section id="share" className="anchor">

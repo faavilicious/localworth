@@ -259,3 +259,8 @@ html, body { overflow-x: clip; }
 .footer-bottom a { color: var(--accent-text); }
 @media (max-width: 640px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; } .footer-brand { grid-column: 1 / -1; } .site-footer { margin-top: 56px; } }
 @media (prefers-reduced-motion: reduce) { .feature { transition: none; } .feature:hover { transform: none; } }
+
+/* Wallet total beside its chart on wide screens */
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: center; }
+.overview-chart .label { margin-bottom: 6px; }
+@media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; gap: 8px; } .overview-chart .label { display: none; } }
