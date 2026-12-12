@@ -16,6 +16,7 @@ Built for the Long Tail hackathon (CoinGecko API x Superteam), Consumer Apps tra
 - **7-day chart:** the wallet's value over the past week (today's balances of its 8 biggest tokens, at each day's closing price).
 - **Risk check:** small tokens get a warning badge when something looks off, such as a new trading pool, money that can be frozen or not sold, a few wallets holding most of the supply, or very little money in the pool. Low trading alone gets no badge. It's a warning to look closer, not advice.
 - **In plain words:** a short summary of the wallet (total, today's change, biggest holding, the week, risky tokens) written from the numbers on the page. With an optional Anthropic API key, Claude rewords it more naturally; without one, the free built-in summary shows.
+- **Price alerts in your money:** tap the bell next to a token, pick above or below and a price in your currency. LocalWorth checks every minute while it's open in a tab and shows a browser notification when the price gets there. Alerts are saved only in your browser, with no account.
 - **Shareable links:** the page address holds the wallet and currency, e.g. `/?address=...&currency=ngn`.
 
 Every screen that shows CoinGecko data carries the credit **"Data by Coingecko API"**.
@@ -95,6 +96,7 @@ Next.js (App Router) and TypeScript, with one optional runtime library (the Anth
 - `GET /api/portfolio?address=...&currency=ngn`
 - `GET /api/history?currency=ngn&days=7&tokens=MINT:AMOUNT[:POOL],...`
 - `GET /api/currencies`
+- `GET /api/prices?currency=ngn&mints=MINT,MINT` (current prices for price alerts)
 - `GET /api/summary?address=...&currency=ngn` (only when `ANTHROPIC_API_KEY` is set)
 
 Not financial advice.

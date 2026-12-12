@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Logo from "./Logo";
+import { AlertForm, AlertHits, AlertsCard, useAlerts } from "./Alerts";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
 import Chart from "./Chart";
@@ -27,6 +28,9 @@ export default function LocalWorth() {
   const [showHard, setShowHard] = useState(false);
   const [openRisk, setOpenRisk] = useState<string | null>(null);
   const [aiText, setAiText] = useState<string | null>(null);
+  const [openAlert, setOpenAlert] = useState<string | null>(null);
+  const units: Record<string, string> = Object.fromEntries(currencies.map((c) => [c.code, c.unit]));
+  const al = useAlerts(units);
 
   useEffect(() => {
     if (!currency) setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
@@ -191,6 +195,8 @@ export default function LocalWorth() {
 
       {error && <p className="error">{error}</p>}
 
+      <AlertHits hits={al.justFired} units={units} onDismiss={al.dismiss} />
+
       {data && (
         <section className="results">
           {data.sample && <p className="sample">Sample data for testing, not real prices.</p>}
@@ -248,6 +254,16 @@ export default function LocalWorth() {
                           <strong>{r.symbol}</strong>
                           {r.longTail && <span className="badge" title="Small or newly listed token, priced from on-chain trading">long tail</span>}
                           <RiskBadge r={r} />
+                          <button
+                            type="button"
+                            className="badge bell"
+                            aria-label={`Set a price alert for ${r.symbol}`}
+                            aria-expanded={openAlert === r.mint}
+                            title="Price alert"
+                            onClick={() => setOpenAlert(openAlert === r.mint ? null : r.mint)}
+                          >
+                            🔔
+                          </button>
                           <div className="muted small">{r.name}</div>
                         </div>
                       </div>
@@ -258,6 +274,18 @@ export default function LocalWorth() {
                     <td className={`num ${(r.change24hPct ?? 0) >= 0 ? "up" : "down"}`}>{pct(r.change24hPct)}</td>
                   </tr>
                   <RiskDetail r={r} cols={5} />
+                  {openAlert === r.mint && (
+                    <AlertForm
+                      symbol={r.symbol}
+                      mint={r.mint}
+                      price={r.price}
+                      cur={cur}
+                      cols={5}
+                      full={al.full}
+                      onAdd={al.add}
+                      onClose={() => setOpenAlert(null)}
+                    />
+                  )}
                   </Fragment>
                 ))}
               </tbody>
@@ -315,6 +343,8 @@ export default function LocalWorth() {
           )}
         </section>
       )}
+
+      <AlertsCard alerts={al.alerts} prices={al.prices} permission={al.permission} units={units} onRemove={al.remove} />
 
       {!data && !loading && !error && (
         <section className="card intro">
