@@ -61,7 +61,10 @@ footer a { color: var(--accent-text); }
   th.wide, td.wide { display: none; }
   .narrow { display: block; font-weight: 400; overflow-wrap: anywhere; }
   table { table-layout: fixed; width: 100%; }
-  th:first-child, td:first-child { width: 48%; }
+  th:first-child, td:first-child { width: 46%; }
+  th:last-child, td:last-child { width: 64px; }
+  .num .narrow { white-space: normal; font-size: 12px; }
+  .badge { white-space: nowrap; }
   .token strong, .token span { overflow-wrap: anywhere; }
   th, td { padding: 9px 4px; }
   .token { gap: 8px; }
