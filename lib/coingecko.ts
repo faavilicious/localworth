@@ -139,6 +139,16 @@ export async function getDailyCloses(mint: string, days: number, topPool: string
   }
 }
 
+// Price history of a listed coin (SOL, BTC, USDC, USDT) straight in the chosen currency.
+// GET /coins/{id}/market_chart?vs_currency=ngn&days=7 . Returns [unix ms, price] pairs.
+export async function getMarketChart(coinId: string, vsCurrency: string, days: number): Promise<[number, number][]> {
+  const json = await cg(
+    `/coins/${encodeURIComponent(coinId)}/market_chart?vs_currency=${encodeURIComponent(vsCurrency)}&days=${days}`,
+    days <= 1 ? 300 : 1800,
+  );
+  return (json?.prices ?? []) as [number, number][];
+}
+
 // Safety facts for one token: trust score, how concentrated the holders are, whether the
 // creator can still mint or freeze, and honeypot flags. GET /onchain/networks/solana/tokens/{address}/info
 // One call per token, so we only ask for a handful of the biggest small tokens, and cache for 6 hours.

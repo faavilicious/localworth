@@ -23,6 +23,7 @@ export default function SiteFooter({ onJump }: { onJump: (id: string) => void })
         </div>
         <div>
           <p className="footer-head">LocalWorth</p>
+          <a href="#market" onClick={go("market")}>Market</a>
           <a href="#how" onClick={go("how")}>How it works</a>
           <a href="#features" onClick={go("features")}>Features</a>
           <a href="#watchlist" onClick={go("watchlist")}>Watchlist</a>

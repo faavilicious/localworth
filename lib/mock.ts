@@ -80,6 +80,27 @@ export function mockCoinGecko(path: string): any {
     for (const [code, [name, unit, perUsd]] of Object.entries(FIAT)) rates[code] = { name, unit, value: perUsd * btcUsd, type: "fiat" };
     return { rates };
   }
+  const mc = p.match(/^\/coins\/([^/]+)\/market_chart$/);
+  if (mc) {
+    const q = new URLSearchParams(path.split("?")[1] ?? "");
+    const vs = (q.get("vs_currency") || "usd").toLowerCase();
+    const days = Number(q.get("days")) || 7;
+    const perUsd = vs === "usd" ? 1 : FIAT[vs]?.[2];
+    if (!perUsd) throw new Error("unsupported vs_currency");
+    const base: Record<string, number> = { solana: 140, bitcoin: 100000, ethereum: 3500, "usd-coin": 1, tether: 1 };
+    const usd = base[mc[1]] ?? 1;
+    const stable = usd === 1;
+    const now = Date.now();
+    const n = days <= 1 ? 288 : days * 24;
+    const prices = Array.from({ length: n }, (_, i) => {
+      const t = now - (n - 1 - i) * ((days * 86400e3) / n);
+      const wave = Math.sin(i / 9) * 0.03 + i / n / 40;
+      // A dollar coin stays near $1, so in another currency it only moves with that currency's rate.
+      const rate = vs === "usd" ? 1 : perUsd * (1 + Math.sin(i / 23) * 0.004);
+      return [t, stable ? rate * (1 + Math.sin(i / 5) * 0.0005) : usd * (1 + wave) * rate];
+    });
+    return { prices };
+  }
   let m = p.match(/^\/onchain\/simple\/networks\/solana\/token_price\/(.+)$/);
   if (m) {
     const addrs = m[1].split(",").filter((a) => TOKENS[a]);

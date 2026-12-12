@@ -203,6 +203,7 @@ export default function LocalWorth() {
       ]
     : home
       ? [
+          { id: "market", label: "Market" },
           { id: "how", label: "How it works" },
           { id: "features", label: "Features" },
           { id: "watchlist", label: "Watchlist" },
@@ -540,7 +541,9 @@ export default function LocalWorth() {
                         </td>
                         <td className="num">{amount(r.amount)}</td>
                         <td className="num muted">
-                          {money(r.value, cur.code, cur.unit, { small: true }).replace(/\u00a0/g, " ")}
+                          {money(r.value, cur.code, cur.unit, {
+                            small: true,
+                          }).replace(/\u00a0/g, " ")}
                         </td>
                       </tr>
                       <RiskDetail r={r} cols={3} />
@@ -566,7 +569,7 @@ export default function LocalWorth() {
         </div>
       )}
 
-      {home && <Landing />}
+      {home && <Landing cur={currency ? cur : { code: "", unit: "" }} />}
 
       {!loading && (
         <section id="watchlist" className="anchor">
