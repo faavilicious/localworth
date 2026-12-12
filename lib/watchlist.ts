@@ -4,7 +4,11 @@ export const MAX_WATCH = 20;
 
 export type WatchItem = { mint: string; symbol: string; name: string };
 
-export type FoundToken = WatchItem & { image: string | null; liquidityUsd: number | null };
+export type FoundToken = WatchItem & {
+  image: string | null;
+  liquidityUsd: number | null;
+  lookalike?: boolean; // shares its symbol with a bigger token in the results, so it could be a copy
+};
 
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -79,5 +83,12 @@ export function tokensFromPoolSearch(json: any, query: string, limit = 8): Found
   const all = [...best.values()];
   const exact = (t: FoundToken) => (t.symbol.toLowerCase() === q ? 1 : 0);
   all.sort((a, b) => exact(b) - exact(a) || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0));
-  return all.slice(0, limit);
+  const top = all.slice(0, limit);
+  const seenSymbol = new Set<string>();
+  for (const t of [...top].sort((a, b) => (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))) {
+    const k = t.symbol.toLowerCase();
+    if (seenSymbol.has(k)) t.lookalike = true;
+    seenSymbol.add(k);
+  }
+  return top;
 }

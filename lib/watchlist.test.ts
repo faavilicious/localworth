@@ -48,3 +48,15 @@ test("pool search becomes a short token list, deepest pool first", () => {
   assert.equal(tokensFromPoolSearch(json, "sol").some((t) => t.mint === SOL), true);
   assert.deepEqual(tokensFromPoolSearch({}, "x"), []);
 });
+
+test("a smaller token with the same symbol is marked as a possible copy", () => {
+  const pool = (mint: string, usd: string) => ({
+    attributes: { reserve_in_usd: usd },
+    relationships: { base_token: { data: { id: "solana_" + mint } }, quote_token: { data: { id: "solana_" + SOL } } },
+  });
+  const tok = (mint: string) => ({ id: "solana_" + mint, type: "token", attributes: { address: mint, name: "Cat", symbol: "CAT" } });
+  const found = tokensFromPoolSearch({ data: [pool(B, "100"), pool(A, "5000000")], included: [tok(A), tok(B)] }, "cat");
+  assert.equal(found[0].mint, A);
+  assert.equal(found[0].lookalike, undefined);
+  assert.equal(found[1].lookalike, true);
+});

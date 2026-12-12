@@ -12,6 +12,7 @@ import {
 import type { PriceAlert } from "@/lib/alerts";
 import { AlertForm } from "./Alerts";
 import { money, pct } from "./format";
+import { shortAddress } from "@/lib/wallets";
 
 const CREDIT = "Data by Coingecko API";
 const REFRESH_MS = 60_000;
@@ -147,6 +148,12 @@ export default function Watchlist({
                 {t.image ? <img src={t.image} alt="" width={22} height={22} /> : <span className="dot-logo">{t.symbol[0]}</span>}
                 <span>
                   <strong>{t.symbol}</strong> <span className="muted small">{t.name}</span>
+                  {t.lookalike && (
+                    <span className="badge risk" title="Another token in this list has the same symbol and far more trading, so this one could be a copy">
+                      possible copy
+                    </span>
+                  )}
+                  <span className="chip" title={t.mint}>{shortAddress(t.mint)}</span>
                   {t.liquidityUsd != null && (
                     <span className="muted small"> · {money(t.liquidityUsd, "usd", "$", { small: true })} in its biggest trading pool</span>
                   )}

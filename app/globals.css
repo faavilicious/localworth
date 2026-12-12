@@ -156,3 +156,5 @@ button.badge.bell[aria-expanded="true"] { border-color: var(--accent); }
   .watch-table th:first-child, .watch-table td:first-child { width: auto; }
   .watch-table th:last-child, .watch-table td:last-child { width: 32px; }
 }
+.badge.risk { border-color: var(--risk); color: var(--risk); }
+.watch-results .chip { margin-left: 6px; font-size: 11px; }
