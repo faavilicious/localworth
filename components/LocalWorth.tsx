@@ -1,10 +1,12 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
+import Logo from "./Logo";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
 import Chart from "./Chart";
 import { amount, guessCurrency, money, pct } from "./format";
 import { riskText } from "./riskText";
+import { summaryFacts, summaryText } from "@/lib/summary";
 
 type Currency = { code: string; name: string; unit: string };
 type PortfolioResponse = Portfolio & { pools: Record<string, string> };
@@ -24,6 +26,7 @@ export default function LocalWorth() {
   const [showUnpriced, setShowUnpriced] = useState(false);
   const [showHard, setShowHard] = useState(false);
   const [openRisk, setOpenRisk] = useState<string | null>(null);
+  const [aiText, setAiText] = useState<string | null>(null);
 
   useEffect(() => {
     if (!currency) setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
@@ -40,12 +43,18 @@ export default function LocalWorth() {
       setLoading(true);
       setError("");
       setHistory(null);
+      setAiText(null);
       router.replace(`/?address=${encodeURIComponent(addr)}&currency=${cur}`, { scroll: false });
       try {
         const r = await fetch(`/api/portfolio?address=${encodeURIComponent(addr)}&currency=${cur}`);
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || "Something went wrong.");
         setData(j);
+        // Optional AI wording; the page has its own summary if this returns nothing.
+        fetch(`/api/summary?address=${encodeURIComponent(addr)}&currency=${cur}`)
+          .then((x) => x.json())
+          .then((x) => x.text && setAiText(x.text))
+          .catch(() => {});
         const top = (j.rows as Row[]).slice(0, 8);
         if (top.length) {
           const tokens = top.map((t) => [t.mint, t.amount, j.pools?.[t.mint] || ""].join(":")).join(",");
@@ -141,7 +150,10 @@ export default function LocalWorth() {
     <main>
       <header className="top">
         <h1>
-          Local<span>Worth</span>
+          <Logo size={44} />
+          <span className="word">
+            Local<span>Worth</span>
+          </span>
         </h1>
         <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
       </header>
@@ -196,6 +208,18 @@ export default function LocalWorth() {
             )}
             {history === null ? <p className="muted">Loading chart…</p> : <Chart points={history} code={cur.code} unit={cur.unit} />}
             <p className="credit">{CREDIT}</p>
+          </div>
+
+          <div className="card summary">
+            <h2>In plain words</h2>
+            {aiText ? (
+              <p>{aiText}</p>
+            ) : (
+              <p>{summaryText(summaryFacts(data, history)).join(" ")}</p>
+            )}
+            <p className="credit">
+              {aiText ? "Written by Claude from the numbers on this page. " : ""}Not financial advice. {CREDIT}
+            </p>
           </div>
 
           <div className="card">
