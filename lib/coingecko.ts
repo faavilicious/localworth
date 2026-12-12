@@ -1,0 +1,120 @@
+import "server-only";
+import { getConfig } from "./config";
+import type { Fiat, TokenInfo, TokenPrice } from "./types";
+import { fiatFromExchangeRates } from "./valuation";
+import { mockCoinGecko } from "./mock";
+
+export class CoinGeckoError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+// Every call goes through here, on the server, so the API key never reaches the browser.
+async function cg(path: string, revalidateSeconds: number): Promise<any> {
+  const cfg = getConfig();
+  if (cfg.mock) return mockCoinGecko(path);
+  if (!cfg.apiKey) throw new CoinGeckoError(500, "The server has no COINGECKO_API_KEY set.");
+  const res = await fetch(cfg.baseUrl + path, {
+    headers: { accept: "application/json", [cfg.keyHeader]: cfg.apiKey },
+    next: { revalidate: revalidateSeconds },
+  });
+  if (!res.ok) throw new CoinGeckoError(res.status, `CoinGecko ${path.split("?")[0]} failed (${res.status})`);
+  return res.json();
+}
+
+function chunk<T>(xs: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
+  return out;
+}
+
+function pick(map: Record<string, any> | undefined, key: string) {
+  if (!map) return undefined;
+  if (key in map) return map[key];
+  const lower = key.toLowerCase();
+  for (const k of Object.keys(map)) if (k.toLowerCase() === lower) return map[k];
+  return undefined;
+}
+
+const num = (x: any): number | null => (x === null || x === undefined || x === "" || isNaN(Number(x)) ? null : Number(x));
+
+// On-chain DEX prices for any Solana token address, including small long-tail tokens
+// that have no main CoinGecko listing. GET /onchain/simple/networks/solana/token_price/{addresses}
+export async function getOnchainPrices(mints: string[]): Promise<Map<string, TokenPrice>> {
+  const cfg = getConfig();
+  const out = new Map<string, TokenPrice>();
+  const batches = await Promise.all(
+    chunk(mints, cfg.priceBatch).map((b) =>
+      cg(
+        `/onchain/simple/networks/solana/token_price/${b.join(",")}` +
+          `?include_24hr_price_change=true&include_market_cap=true&mcap_fdv_fallback=true`,
+        60,
+      ),
+    ),
+  );
+  for (const json of batches) {
+    const a = json?.data?.attributes ?? {};
+    for (const [addr] of Object.entries<any>(a.token_prices ?? {})) {
+      const mint = mints.find((m) => m.toLowerCase() === addr.toLowerCase()) ?? addr;
+      out.set(mint, {
+        usd: num(pick(a.token_prices, addr)),
+        change24hPct: num(pick(a.h24_price_change_percentage, addr)),
+        marketCapUsd: num(pick(a.market_cap_usd, addr)),
+      });
+    }
+  }
+  return out;
+}
+
+// Names, symbols, logos and the top trading pool. GET /onchain/networks/solana/tokens/multi/{addresses}
+export async function getTokenInfo(mints: string[]): Promise<Map<string, TokenInfo>> {
+  const cfg = getConfig();
+  const out = new Map<string, TokenInfo>();
+  const batches = await Promise.all(
+    chunk(mints, cfg.infoBatch).map((b) =>
+      cg(`/onchain/networks/solana/tokens/multi/${b.join(",")}?include=top_pools`, 3600).catch(() => null),
+    ),
+  );
+  for (const json of batches) {
+    for (const t of json?.data ?? []) {
+      const a = t?.attributes ?? {};
+      if (!a.address) continue;
+      const pool: string | undefined = t?.relationships?.top_pools?.data?.[0]?.id;
+      out.set(a.address, {
+        mint: a.address,
+        name: a.name ?? null,
+        symbol: a.symbol ?? null,
+        image: a.image_url && a.image_url !== "missing.png" ? a.image_url : null,
+        coingeckoId: a.coingecko_coin_id ?? null,
+        topPool: pool ? pool.replace(/^solana_/, "") : null,
+      });
+    }
+  }
+  return out;
+}
+
+// About 80 world currencies. GET /exchange_rates (rates against BTC), converted to per-US-dollar.
+export async function getFiatCurrencies(): Promise<Fiat[]> {
+  return fiatFromExchangeRates(await cg(`/exchange_rates`, 600));
+}
+
+// Daily closing prices in USD for the last `days` days.
+// Uses token OHLCV (Analyst plan and up); falls back to the token's top pool OHLCV (all plans).
+export async function getDailyCloses(mint: string, days: number, topPool: string | null): Promise<[number, number][]> {
+  const toSeries = (json: any): [number, number][] =>
+    ((json?.data?.attributes?.ohlcv_list ?? []) as any[])
+      .map((c) => [Number(c[0]), Number(c[4])] as [number, number])
+      .filter(([t, c]) => isFinite(t) && isFinite(c))
+      .sort((a, b) => a[0] - b[0]);
+  try {
+    return toSeries(
+      await cg(`/onchain/networks/solana/tokens/${mint}/ohlcv/day?limit=${days}&currency=usd&include_empty_intervals=true`, 1800),
+    );
+  } catch (e) {
+    if (!topPool) throw e;
+    return toSeries(
+      await cg(`/onchain/networks/solana/pools/${topPool}/ohlcv/day?limit=${days}&currency=usd&token=${mint}`, 1800),
+    );
+  }
+}

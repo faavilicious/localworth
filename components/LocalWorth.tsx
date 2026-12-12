@@ -1,0 +1,225 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
+import Chart from "./Chart";
+import { amount, guessCurrency, money, pct } from "./format";
+
+type Currency = { code: string; name: string; unit: string };
+type PortfolioResponse = Portfolio & { pools: Record<string, string> };
+
+const CREDIT = "Data by Coingecko API";
+
+export default function LocalWorth() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [address, setAddress] = useState(params.get("address") || "");
+  const [currency, setCurrency] = useState(params.get("currency") || "");
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const [data, setData] = useState<PortfolioResponse | null>(null);
+  const [history, setHistory] = useState<HistoryPoint[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showUnpriced, setShowUnpriced] = useState(false);
+
+  useEffect(() => {
+    if (!currency) setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
+    fetch("/api/currencies")
+      .then((r) => r.json())
+      .then((j) => j.currencies && setCurrencies(j.currencies))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const load = useCallback(
+    async (addr: string, cur: string) => {
+      if (!addr || !cur) return;
+      setLoading(true);
+      setError("");
+      setHistory(null);
+      router.replace(`/?address=${encodeURIComponent(addr)}&currency=${cur}`, { scroll: false });
+      try {
+        const r = await fetch(`/api/portfolio?address=${encodeURIComponent(addr)}&currency=${cur}`);
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || "Something went wrong.");
+        setData(j);
+        const top = (j.rows as Row[]).slice(0, 8);
+        if (top.length) {
+          const tokens = top.map((t) => [t.mint, t.amount, j.pools?.[t.mint] || ""].join(":")).join(",");
+          fetch(`/api/history?currency=${cur}&days=7&tokens=${encodeURIComponent(tokens)}`)
+            .then((h) => h.json())
+            .then((h) => setHistory(h.points || []))
+            .catch(() => setHistory([]));
+        } else setHistory([]);
+      } catch (e) {
+        setData(null);
+        setError(e instanceof Error ? e.message : "Something went wrong.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [router],
+  );
+
+  // Open straight to a wallet when the link has ?address=...
+  useEffect(() => {
+    const a = params.get("address");
+    if (a && currency && !data && !loading) load(a, currency);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currency]);
+
+  function changeCurrency(c: string) {
+    setCurrency(c);
+    localStorage.setItem("lw-currency", c);
+    if (data) load(data.address, c);
+  }
+
+  async function connectWallet() {
+    const w = window as any;
+    const provider = w.phantom?.solana ?? w.solflare ?? w.solana;
+    if (!provider) {
+      setError("No Solana wallet found in this browser. Install Phantom or Solflare, or paste an address.");
+      return;
+    }
+    try {
+      // Read-only: we only ask for the public address. Nothing is ever signed.
+      const res = await provider.connect();
+      const pk = (res?.publicKey ?? provider.publicKey)?.toString();
+      if (pk) {
+        setAddress(pk);
+        load(pk, currency);
+      }
+    } catch {
+      setError("The wallet didn't share its address.");
+    }
+  }
+
+  const cur = data?.currency ?? currencies.find((c) => c.code === currency) ?? { code: currency || "usd", name: "", unit: "" };
+  const up = (data?.change24h ?? 0) >= 0;
+
+  return (
+    <main>
+      <header className="top">
+        <h1>
+          Local<span>Worth</span>
+        </h1>
+        <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
+      </header>
+
+      <form
+        className="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          load(address.trim(), currency);
+        }}
+      >
+        <input
+          aria-label="Solana wallet address"
+          placeholder="Paste any Solana wallet address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+        />
+        <select aria-label="Currency" value={currency} onChange={(e) => changeCurrency(e.target.value)}>
+          {currencies.length === 0 && currency && <option value={currency}>{currency.toUpperCase()}</option>}
+          {currencies.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.code.toUpperCase()} · {c.name}
+            </option>
+          ))}
+        </select>
+        <button type="submit" disabled={loading || !address.trim()}>
+          {loading ? "Checking…" : "Check value"}
+        </button>
+        <button type="button" className="ghost" onClick={connectWallet}>
+          Connect wallet
+        </button>
+      </form>
+
+      {error && <p className="error">{error}</p>}
+
+      {data && (
+        <section className="results">
+          {data.sample && <p className="sample">Sample data for testing, not real prices.</p>}
+          <div className="card total">
+            <p className="label">Wallet value in {cur.name || cur.code.toUpperCase()}</p>
+            <p className="big">{money(data.total, cur.code, cur.unit)}</p>
+            <p className={up ? "change up" : "change down"}>
+              {up ? "▲" : "▼"} {money(Math.abs(data.change24h), cur.code, cur.unit)} ({pct(data.change24hPct)}) in the last 24 hours
+            </p>
+            {history === null ? <p className="muted">Loading chart…</p> : <Chart points={history} code={cur.code} unit={cur.unit} />}
+            <p className="credit">{CREDIT}</p>
+          </div>
+
+          <div className="card">
+            <h2>
+              Tokens <span className="muted">({data.rows.length} priced)</span>
+            </h2>
+            {data.rows.length === 0 && <p className="muted">No priced tokens in this wallet.</p>}
+            <table>
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th className="num">Amount</th>
+                  <th className="num">Price</th>
+                  <th className="num">Value</th>
+                  <th className="num">24h</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((r) => (
+                  <tr key={r.mint}>
+                    <td>
+                      <div className="token">
+                        {r.image ? <img src={r.image} alt="" width={24} height={24} /> : <span className="dot-logo">{r.symbol[0]}</span>}
+                        <div>
+                          <strong>{r.symbol}</strong>
+                          {r.longTail && <span className="badge" title="Small or newly listed token, priced from on-chain trading">long tail</span>}
+                          <div className="muted small">{r.name}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="num">{amount(r.amount)}</td>
+                    <td className="num">{money(r.price, cur.code, cur.unit, { small: true })}</td>
+                    <td className="num">{money(r.value, cur.code, cur.unit, { small: true })}</td>
+                    <td className={`num ${(r.change24hPct ?? 0) >= 0 ? "up" : "down"}`}>{pct(r.change24hPct)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {data.unpriced.length > 0 && (
+              <p className="muted small">
+                <button className="link" onClick={() => setShowUnpriced(!showUnpriced)}>
+                  {data.unpriced.length} token{data.unpriced.length > 1 ? "s" : ""} with no market price found
+                </button>
+                {showUnpriced && <span>: {data.unpriced.map((u) => u.symbol).join(", ")}</span>}
+              </p>
+            )}
+            <p className="credit">{CREDIT}</p>
+          </div>
+        </section>
+      )}
+
+      {!data && !loading && !error && (
+        <section className="card intro">
+          <h2>How it works</h2>
+          <ol>
+            <li>Paste a Solana wallet address, or connect your wallet (we only read the address).</li>
+            <li>Pick your currency. About 80 are supported, from naira and rupees to pesos and euros.</li>
+            <li>See every token priced in your money, including small tokens most wallets leave blank.</li>
+          </ol>
+        </section>
+      )}
+
+      <footer>
+        <p>
+          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">
+            {CREDIT}
+          </a>{" "}
+          · Wallet balances read from the Solana blockchain · Not financial advice
+        </p>
+      </footer>
+    </main>
+  );
+}
