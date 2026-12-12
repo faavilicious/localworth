@@ -6,6 +6,9 @@ const FEATURES: { title: string; text: string; icon: string }[] = [
   { title: "In plain words", text: "A short summary of the wallet: what it's worth, what moves it, and what to watch.", icon: "M4 6h16M4 11h16M4 16h10" },
   { title: "Price alerts", text: "Pick a price in your currency and get a browser notification when a token gets there.", icon: "M6 16V11a6 6 0 1112 0v5l2 2H4l2-2zM10 20a2 2 0 004 0" },
   { title: "Share on X", text: "A clean picture of the wallet's value in your currency, ready to post.", icon: "M4 12v7h16v-7M12 3v12M7 8l5-5 5 5" },
+  { title: "Watchlist", text: "Follow any Solana token in your own money, no wallet needed. Search by name or paste an address.", icon: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z" },
+  { title: "Several wallets", text: "Paste up to 5 addresses, separated by commas, and see them added together.", icon: "M4 7h16v12H4zM8 7V5h8v2M4 12h16" },
+  { title: "Light or dark", text: "Switch with the button at the top. LocalWorth remembers your choice.", icon: "M21 13A9 9 0 1111 3a7 7 0 0010 10z" },
 ];
 
 // A well-known public wallet, used only as an example.

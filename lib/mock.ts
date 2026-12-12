@@ -141,5 +141,22 @@ export function mockCoinGecko(path: string): any {
   }
   m = p.match(/^\/onchain\/networks\/solana\/tokens\/([^/]+)\/ohlcv\/day$/);
   if (m && TOKENS[m[1]]) return { data: { attributes: { ohlcv_list: series(TOKENS[m[1]].usd, TOKENS[m[1]].ch) } } };
+  if (p === "/onchain/search/pools") {
+    const q = (new URLSearchParams(path.split("?")[1]).get("query") || "").toLowerCase();
+    const hits = Object.entries(TOKENS).filter(([, t]) => t.symbol.toLowerCase().includes(q) || t.name.toLowerCase().includes(q));
+    return {
+      data: hits.map(([a, t]) => ({
+        id: "solana_pool" + a.slice(0, 6),
+        type: "pool",
+        attributes: { reserve_in_usd: String(t.reserve ?? t.mcap / 10) },
+        relationships: { base_token: { data: { id: "solana_" + a } }, quote_token: { data: { id: "solana_" + WSOL } } },
+      })),
+      included: [...hits, [WSOL, TOKENS[WSOL]] as const].map(([a, t]) => ({
+        id: "solana_" + a,
+        type: "token",
+        attributes: { address: a, name: t.name, symbol: t.symbol, image_url: null },
+      })),
+    };
+  }
   throw Object.assign(new Error("mock: no sample data for " + p), { status: 404 });
 }

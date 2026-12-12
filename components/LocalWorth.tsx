@@ -5,6 +5,7 @@ import Logo from "./Logo";
 import ShareCard from "./ShareCard";
 import Landing, { EXAMPLE_WALLET } from "./Landing";
 import { AlertForm, AlertHits, AlertsCard, useAlerts } from "./Alerts";
+import Watchlist from "./Watchlist";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
 import Chart from "./Chart";
@@ -385,6 +386,8 @@ export default function LocalWorth() {
           )}
         </section>
       )}
+
+      {!loading && <Watchlist cur={cur} alertsFull={al.full} onAddAlert={al.add} />}
 
       <AlertsCard alerts={al.alerts} prices={al.prices} permission={al.permission} units={units} onRemove={al.remove} />
 

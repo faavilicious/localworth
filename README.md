@@ -19,6 +19,7 @@ Built for the Long Tail hackathon (CoinGecko API x Superteam), Consumer Apps tra
 - **Price alerts in your money:** tap the bell next to a token, pick above or below and a price in your currency. LocalWorth checks every minute while it's open in a tab and shows a browser notification when the price gets there. Alerts are saved only in your browser, with no account.
 - **Share card for X:** a picture of the wallet's value in your currency, with its biggest holdings and the LocalWorth logo. Post it on X, download it, or copy the link; a shared link shows the card as its preview.
 - **Several wallets together:** paste up to 5 addresses separated by commas and see them added up as one, token by token.
+- **Watchlist without a wallet:** search any Solana token by name (or paste its address) and follow its price and 24h change in your own currency. Saved only in your browser, with a price alert one tap away. Uses CoinGecko on-chain pool search (`/onchain/search/pools`) plus on-chain prices.
 - **Light or dark:** purple and black by default, with a light mode switch in the corner. The choice is remembered in your browser.
 - **Shareable links:** the page address holds the wallet and currency, e.g. `/?address=...&currency=ngn`.
 

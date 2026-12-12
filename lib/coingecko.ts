@@ -4,6 +4,7 @@ import type { Fiat, TokenInfo, TokenPrice } from "./types";
 import { authorityFlag, type PoolStats, type TokenSecurity } from "./risk";
 import { fiatFromExchangeRates } from "./valuation";
 import { mockCoinGecko } from "./mock";
+import { tokensFromPoolSearch, type FoundToken } from "./watchlist";
 
 export class CoinGeckoError extends Error {
   constructor(public status: number, message: string) {
@@ -162,4 +163,13 @@ export async function getTokenSecurity(mints: string[]): Promise<Map<string, Tok
     }),
   );
   return out;
+}
+
+// Find Solana tokens by name or symbol, for the watchlist. GET /onchain/search/pools
+export async function searchSolanaTokens(query: string): Promise<FoundToken[]> {
+  const json = await cg(
+    `/onchain/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token,quote_token&page=1`,
+    300,
+  );
+  return tokensFromPoolSearch(json, query);
 }
