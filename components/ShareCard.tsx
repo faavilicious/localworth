@@ -12,8 +12,10 @@ export default function ShareCard({ data }: { data: Portfolio }) {
   const img = `/api/card?${q}`;
   const page = `${origin}/?${q}`;
   const { code, unit, name } = data.currency;
+  const n = data.wallets?.length ?? 1;
   const text =
-    `This Solana wallet is worth ${money(data.total, code, unit)}` +
+    (n > 1 ? `These ${n} Solana wallets are worth ` : "This Solana wallet is worth ") +
+    money(data.total, code, unit) +
     (data.change24hPct == null ? "" : ` (${pct(data.change24hPct)} today)`) +
     `, counted in ${name || code.toUpperCase()} by LocalWorth. Data by Coingecko API.`;
   const x = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(page)}`;
