@@ -1,6 +1,13 @@
 export type Holding = { mint: string; amount: number; decimals: number };
 
-export type TokenPrice = { usd: number | null; change24hPct: number | null; marketCapUsd: number | null };
+export type TokenPrice = {
+  usd: number | null;
+  change24hPct: number | null;
+  marketCapUsd: number | null;
+  reserveUsd?: number | null; // money sitting in the token's trading pools (liquidity)
+  volume24hUsd?: number | null;
+  lastTrade?: number | null; // unix seconds
+};
 
 export type TokenInfo = {
   mint: string;
@@ -24,6 +31,7 @@ export type Row = {
   change24hPct: number | null;
   change24h: number | null; // in the chosen currency
   longTail: boolean;
+  hardToSell?: boolean;
 };
 
 export type Portfolio = {
@@ -34,6 +42,8 @@ export type Portfolio = {
   change24hPct: number | null;
   rows: Row[]; // priced tokens, largest first
   unpriced: Row[]; // tokens CoinGecko had no price for
+  hardToSell: Row[]; // priced, but too little trading to sell at that price; not counted in total
+  dustCount: number; // tokens worth less than one US cent in total, hidden
   fetchedAt: string;
   sample: boolean;
 };

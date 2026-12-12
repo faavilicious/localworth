@@ -9,14 +9,16 @@ const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const TINY = "TinyLongTaiLSampLeToken1111111111111111111";
 const NOPRICE = "NoPriceSampLeToken11111111111111111111111";
+const DEAD = "DeadSampLeToken1111111111111111111111111111";
 const WSOL = "So11111111111111111111111111111111111111112";
 
-const TOKENS: Record<string, { name: string; symbol: string; usd: number; ch: number; mcap: number; cgId: string | null; amount: number; decimals: number }> = {
+const TOKENS: Record<string, { name: string; symbol: string; usd: number; ch: number; mcap: number; cgId: string | null; amount: number; decimals: number; reserve?: number }> = {
   [WSOL]: { name: "Wrapped SOL", symbol: "SOL", usd: 140, ch: 2.4, mcap: 7e10, cgId: "solana", amount: 0, decimals: 9 },
   [USDC]: { name: "USD Coin", symbol: "USDC", usd: 1, ch: 0.01, mcap: 9e9, cgId: "usd-coin", amount: 250, decimals: 6 },
   [JUP]: { name: "Jupiter", symbol: "JUP", usd: 0.55, ch: -3.1, mcap: 1.5e9, cgId: "jupiter-exchange-solana", amount: 400, decimals: 6 },
   [BONK]: { name: "Bonk", symbol: "Bonk", usd: 0.000018, ch: 6.5, mcap: 1.4e9, cgId: "bonk", amount: 5_000_000, decimals: 5 },
-  [TINY]: { name: "Tiny Sample Coin", symbol: "TINY", usd: 0.0042, ch: 18.2, mcap: 350_000, cgId: null, amount: 20_000, decimals: 6 },
+  [TINY]: { name: "Tiny Sample Coin", symbol: "TINY", usd: 0.0042, ch: 18.2, mcap: 350_000, cgId: null, amount: 20_000, decimals: 6, reserve: 40_000 },
+  [DEAD]: { name: "Dead Sample Coin", symbol: "DEAD", usd: 0.05, ch: 0, mcap: 50_000, cgId: null, amount: 10_000_000, decimals: 6, reserve: 300 },
 };
 
 export function mockRpc(method: string, params: unknown[]): any {
@@ -85,7 +87,12 @@ export function mockCoinGecko(path: string): any {
     return {
       data: {
         type: "simple_token_price",
-        attributes: { token_prices: o((t) => t.usd), h24_price_change_percentage: o((t) => t.ch), market_cap_usd: o((t) => t.mcap) },
+        attributes: {
+          token_prices: o((t) => t.usd),
+          h24_price_change_percentage: o((t) => t.ch),
+          market_cap_usd: o((t) => t.mcap),
+          total_reserve_in_usd: o((t) => t.reserve ?? t.mcap / 10),
+        },
       },
     };
   }

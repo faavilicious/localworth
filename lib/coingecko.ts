@@ -48,7 +48,8 @@ export async function getOnchainPrices(mints: string[]): Promise<Map<string, Tok
     chunk(mints, cfg.priceBatch).map((b) =>
       cg(
         `/onchain/simple/networks/solana/token_price/${b.join(",")}` +
-          `?include_24hr_price_change=true&include_market_cap=true&mcap_fdv_fallback=true`,
+          `?include_24hr_price_change=true&include_market_cap=true&mcap_fdv_fallback=true` +
+          `&include_total_reserve_in_usd=true&include_24hr_vol=true`,
         60,
       ),
     ),
@@ -61,6 +62,9 @@ export async function getOnchainPrices(mints: string[]): Promise<Map<string, Tok
         usd: num(pick(a.token_prices, addr)),
         change24hPct: num(pick(a.h24_price_change_percentage, addr)),
         marketCapUsd: num(pick(a.market_cap_usd, addr)),
+        reserveUsd: num(pick(a.total_reserve_in_usd, addr)),
+        volume24hUsd: num(pick(a.h24_volume_usd, addr)),
+        lastTrade: num(pick(a.last_trade_timestamp, addr)),
       });
     }
   }

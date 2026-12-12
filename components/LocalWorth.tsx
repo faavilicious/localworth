@@ -21,6 +21,7 @@ export default function LocalWorth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showUnpriced, setShowUnpriced] = useState(false);
+  const [showHard, setShowHard] = useState(false);
 
   useEffect(() => {
     if (!currency) setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
@@ -188,6 +189,11 @@ export default function LocalWorth() {
                 ))}
               </tbody>
             </table>
+            {data.dustCount > 0 && (
+              <p className="muted small">
+                {data.dustCount} tiny leftover{data.dustCount > 1 ? "s" : ""} worth less than one US cent hidden.
+              </p>
+            )}
             {data.unpriced.length > 0 && (
               <p className="muted small">
                 <button className="link" onClick={() => setShowUnpriced(!showUnpriced)}>
@@ -198,6 +204,38 @@ export default function LocalWorth() {
             )}
             <p className="credit">{CREDIT}</p>
           </div>
+
+          {data.hardToSell.length > 0 && (
+            <div className="card">
+              <h2>
+                Hard to sell <span className="muted">({data.hardToSell.length}, not counted in the total)</span>
+              </h2>
+              <p className="muted small">
+                These tokens have a price, but almost nobody trades them, so you likely couldn&apos;t sell them for that much.
+                Their quoted value would be {money(data.hardToSell.reduce((s, r) => s + (r.value ?? 0), 0), cur.code, cur.unit)}.{" "}
+                <button className="link" onClick={() => setShowHard(!showHard)}>
+                  {showHard ? "Hide them" : "Show them"}
+                </button>
+              </p>
+              {showHard && (
+                <table>
+                  <tbody>
+                    {data.hardToSell.map((r) => (
+                      <tr key={r.mint}>
+                        <td>
+                          <strong>{r.symbol}</strong>
+                          <div className="muted small">{r.name}</div>
+                        </td>
+                        <td className="num">{amount(r.amount)}</td>
+                        <td className="num muted">{money(r.value, cur.code, cur.unit, { small: true })}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <p className="credit">{CREDIT}</p>
+            </div>
+          )}
         </section>
       )}
 

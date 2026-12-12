@@ -11,6 +11,7 @@ Built for the Long Tail hackathon (CoinGecko API x Superteam), Consumer Apps tra
 - **Any wallet:** paste a Solana address, or connect Phantom or Solflare. Connecting only reads your public address; nothing is ever signed or sent.
 - **Your currency:** pick from about 80 world currencies. It guesses yours from your browser and remembers your choice.
 - **Long-tail tokens:** prices small and new tokens from on-chain trading, not just big listed coins, and marks them with a "long tail" badge.
+- **Honest totals:** tokens that barely trade (too little money in their trading pools, or no trades for 30 days) are listed under "Hard to sell" and left out of the total, so a wallet full of dead airdrops doesn't look like a fortune. Leftovers worth under one US cent are hidden.
 - **Today's change:** shows how much the wallet gained or lost in the last 24 hours, in your money.
 - **7-day chart:** the wallet's value over the past week (today's balances of its 8 biggest tokens, at each day's closing price).
 - **Shareable links:** the page address holds the wallet and currency, e.g. `/?address=...&currency=ngn`.
@@ -36,6 +37,8 @@ CoinGecko data is the heart of the app. All calls run on the server, so the API 
 | Token names, symbols, logos, CoinGecko listing and top trading pool | `GET /onchain/networks/solana/tokens/multi/{addresses}` |
 | About 80 world currencies (rates against BTC, turned into rates per US dollar) | `GET /exchange_rates` |
 | Daily closing prices for the 7-day chart | `GET /onchain/networks/solana/tokens/{address}/ohlcv/day` (falls back to the token's top pool: `GET /onchain/networks/solana/pools/{pool}/ohlcv/day`) |
+
+The price call also asks for each token's pool liquidity (`include_total_reserve_in_usd`), 24h volume and last trade time, which is how LocalWorth spots tokens that are hard to sell.
 
 A token counts as "long tail" when CoinGecko knows it only from on-chain trading (no main CoinGecko listing) or its market value is under $10 million.
 

@@ -62,3 +62,29 @@ test("address check", () => {
   assert.ok(!isSolanaAddress("0xabc"));
   assert.ok(!isSolanaAddress("hello world"));
 });
+
+test("hard-to-sell and dust tokens stay out of the total", () => {
+  const usd = { code: "usd", name: "US Dollar", unit: "$", perUsd: 1 };
+  const A = "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"; // fine
+  const B = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"; // holding bigger than half the pool
+  const C = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"; // nobody traded for 60 days
+  const D = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"; // dust
+  const now = 2_000_000_000;
+  const p = buildPortfolio({
+    address: "x",
+    holdings: [A, B, C, D].map((mint) => ({ mint, amount: 100, decimals: 6 })),
+    prices: new Map([
+      [A, { usd: 1, change24hPct: 0, marketCapUsd: 1e9, reserveUsd: 1e6, lastTrade: now - 60 }],
+      [B, { usd: 100, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 5000, lastTrade: now - 60 }],
+      [C, { usd: 1, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 1e6, lastTrade: now - 60 * 86400 }],
+      [D, { usd: 0.00000001, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 1e6, lastTrade: now }],
+    ]),
+    info: new Map(),
+    fiat: usd,
+    nowSec: now,
+  });
+  assert.equal(p.total, 100);
+  assert.deepEqual(p.rows.map((r) => r.mint), [A]);
+  assert.deepEqual(p.hardToSell.map((r) => r.mint).sort(), [B, C].sort());
+  assert.equal(p.dustCount, 1);
+});
