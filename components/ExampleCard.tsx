@@ -25,7 +25,8 @@ const HOLDINGS = [
     amount: 2500,
   },
 ];
-const COLORS = ["#a855f7", "#c084fc", "#7e22ce", "#e9d5ff"];
+// The 4th slice uses a CSS variable: pale lilac on dark, a deeper violet on white so it stays visible.
+const COLORS = ["#a855f7", "#c084fc", "#7e22ce", "var(--slice4)"];
 
 type Price = {
   mint: string;
@@ -120,7 +121,7 @@ export default function ExampleCard({
                     cy="64"
                     r={R}
                     fill="none"
-                    stroke={r.color}
+                    style={{ stroke: r.color }}
                     strokeWidth="14"
                     strokeDasharray={`${Math.max(0, len - 2)} ${C}`}
                     strokeDashoffset={-offset}
