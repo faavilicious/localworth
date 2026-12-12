@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 import Logo from "./Logo";
 import ShareCard from "./ShareCard";
 import Landing, { EXAMPLE_WALLET } from "./Landing";
@@ -158,12 +159,15 @@ export default function LocalWorth() {
   return (
     <main>
       <header className="top">
-        <h1>
-          <Logo size={44} />
-          <span className="word">
-            Local<span>Worth</span>
-          </span>
-        </h1>
+        <div className="brand-row">
+          <h1>
+            <Logo size={44} />
+            <span className="word">
+              Local<span>Worth</span>
+            </span>
+          </h1>
+          <ThemeToggle />
+        </div>
         {data || loading || linked ? (
           <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
         ) : (

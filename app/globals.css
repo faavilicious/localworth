@@ -4,15 +4,30 @@
   --accent: #a855f7; --accent-strong: #9333ea; --accent-text: #c9a7ff; --on-accent: #ffffff;
   --glow: rgba(168, 85, 247, 0.18);
   --up: #3fb950; --down: #f85149; --badge: #e0a43a; --risk: #ff6b6b;
+  --shadow: 0 0 0 1px rgba(168,85,247,.04), 0 8px 30px rgba(0,0,0,.35);
+  --sample-bg: #3b2e00; --sample-text: #ffd866;
   color-scheme: dark;
 }
+/* Light mode: same purple, on white. */
+:root[data-theme="light"] {
+  --bg: #f7f5fc; --card: #ffffff; --line: #e3dcf2; --text: #17121f; --muted: #645b78;
+  --accent: #9333ea; --accent-strong: #7e22ce; --accent-text: #7e22ce; --on-accent: #ffffff;
+  --glow: rgba(168, 85, 247, 0.14);
+  --up: #1a7f37; --down: #cf222e; --badge: #9a6700; --risk: #c4302b;
+  --shadow: 0 1px 2px rgba(23,18,31,.06), 0 8px 24px rgba(91,33,182,.06);
+  --sample-bg: #fff4cc; --sample-text: #6b4e00;
+  color-scheme: light;
+}
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.theme-toggle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+.theme-toggle:hover { border-color: var(--accent); }
 * { box-sizing: border-box; }
 body { margin: 0; background: radial-gradient(1200px 500px at 50% -120px, var(--glow), transparent 70%) no-repeat, var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 920px; margin: 0 auto; padding: 32px 16px 48px; }
 .top h1 { margin: 0; font-size: 40px; letter-spacing: -1px; display: flex; align-items: center; gap: 12px; }
 .top h1 svg { flex: none; }
 .top h1 .word span { color: var(--accent); }
-.card { box-shadow: 0 0 0 1px rgba(168,85,247,.04), 0 8px 30px rgba(0,0,0,.35); }
+.card { box-shadow: var(--shadow); }
 .tagline { margin: 4px 0 24px; color: var(--muted); }
 .search { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; }
 .search input:focus, .search select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -29,7 +44,7 @@ main { max-width: 920px; margin: 0 auto; padding: 32px 16px 48px; }
 .up { color: var(--up); } .down { color: var(--down); }
 .muted { color: var(--muted); } .small { font-size: 13px; }
 .error { color: var(--down); margin-top: 12px; }
-.sample { background: #3b2e00; color: #ffd866; padding: 8px 12px; border-radius: 8px; margin-top: 16px; }
+.sample { background: var(--sample-bg); color: var(--sample-text); padding: 8px 12px; border-radius: 8px; margin-top: 16px; }
 .credit { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
 h2 { margin: 0 0 12px; font-size: 18px; }
 table { width: 100%; border-collapse: collapse; }
