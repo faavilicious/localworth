@@ -1,4 +1,5 @@
 import type { Fiat, Holding, HistoryPoint, Portfolio, Row, TokenInfo, TokenPrice } from "./types";
+import { assessRisk, type Risk, type TokenSecurity } from "./risk.ts";
 
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 
@@ -18,6 +19,10 @@ const STABLE_OR_MAJOR = new Set([
   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
   "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
 ]);
+
+export function isMajor(mint: string): boolean {
+  return STABLE_OR_MAJOR.has(mint);
+}
 
 export function isHardToSell(mint: string, valueUsd: number, p: TokenPrice | undefined, nowSec: number): boolean {
   if (!p || STABLE_OR_MAJOR.has(mint)) return false;
@@ -50,6 +55,7 @@ export function buildPortfolio(args: {
   prices: Map<string, TokenPrice>;
   info: Map<string, TokenInfo>;
   fiat: Fiat;
+  security?: Map<string, TokenSecurity>;
   sample?: boolean;
   nowSec?: number;
 }): Portfolio {
@@ -66,6 +72,24 @@ export function buildPortfolio(args: {
     const change24h = value !== null && pct !== null && pct > -100 ? value - value / (1 + pct / 100) : null;
     const mcap = p?.marketCapUsd ?? null;
     const isSol = h.mint === WSOL_MINT;
+    const longTail = !isSol && priceUsd !== null && (!i?.coingeckoId || (mcap !== null && mcap < LONG_TAIL_MCAP_USD));
+    let hardToSell = priceUsd !== null && isHardToSell(h.mint, priceUsd * h.amount, p, nowSec);
+    // Risk warnings only for small tokens: big, well-known ones would just add noise.
+    let risk: Risk | null = null;
+    if (priceUsd !== null && !STABLE_OR_MAJOR.has(h.mint) && (longTail || hardToSell)) {
+      risk = assessRisk({
+        reserveUsd: p?.reserveUsd,
+        volume24hUsd: p?.volume24hUsd,
+        pool: i?.pool,
+        security: args.security?.get(h.mint),
+        nowSec,
+      });
+      if (risk) {
+        // A possible honeypot can't be sold, so it can't count toward what you own.
+        if (risk.reasons.some((r) => r.kind === "honeypot")) hardToSell = true;
+        risk = { ...risk, reasons: risk.reasons.map((r) => (r.money && r.value != null ? { ...r, value: r.value * fiat.perUsd } : r)) };
+      }
+    }
     return {
       mint: h.mint,
       name: isSol ? "Solana" : i?.name || "Unknown token",
@@ -76,8 +100,9 @@ export function buildPortfolio(args: {
       value,
       change24hPct: pct,
       change24h,
-      longTail: !isSol && priceUsd !== null && (!i?.coingeckoId || (mcap !== null && mcap < LONG_TAIL_MCAP_USD)),
-      hardToSell: priceUsd !== null && isHardToSell(h.mint, priceUsd * h.amount, p, nowSec),
+      longTail,
+      hardToSell,
+      risk,
     };
   });
 
@@ -102,6 +127,7 @@ export function buildPortfolio(args: {
     unpriced,
     hardToSell,
     dustCount: dust.length,
+    riskyCount: priced.filter((r) => r.risk?.level === "high").length,
     fetchedAt: new Date().toISOString(),
     sample: !!args.sample,
   };

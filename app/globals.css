@@ -51,3 +51,11 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 footer { margin-top: 32px; font-size: 13px; color: var(--muted); text-align: center; }
 footer a { color: var(--accent-text); }
 @media (max-width: 600px) { th:nth-child(3), td:nth-child(3) { display: none; } .big { font-size: 34px; } }
+button.badge { background: none; font: inherit; font-size: 11px; cursor: pointer; }
+.risk-high { border-color: var(--risk); color: var(--risk); font-weight: 600; }
+.risk-caution { border-color: var(--badge); color: var(--badge); }
+.risk-row td { background: rgba(255,107,107,.06); border-left: 3px solid var(--risk); }
+.risk-row ul { margin: 4px 0 6px; padding-left: 20px; }
+.risk-row li { margin: 2px 0; }
+.risk-title { margin: 0; font-weight: 600; }
+.risk-summary { margin: 0 0 12px; color: var(--badge); font-size: 14px; }

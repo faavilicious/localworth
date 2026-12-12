@@ -1,3 +1,4 @@
+import type { PoolStats, Risk } from "./risk";
 export type Holding = { mint: string; amount: number; decimals: number };
 
 export type TokenPrice = {
@@ -16,6 +17,7 @@ export type TokenInfo = {
   image: string | null;
   coingeckoId: string | null;
   topPool: string | null;
+  pool?: PoolStats | null; // stats of the top trading pool, for the risk check
 };
 
 export type Fiat = { code: string; name: string; unit: string; perUsd: number };
@@ -32,6 +34,7 @@ export type Row = {
   change24h: number | null; // in the chosen currency
   longTail: boolean;
   hardToSell?: boolean;
+  risk?: Risk | null; // warning signs for small tokens; money values in the chosen currency
 };
 
 export type Portfolio = {
@@ -44,6 +47,7 @@ export type Portfolio = {
   unpriced: Row[]; // tokens CoinGecko had no price for
   hardToSell: Row[]; // priced, but too little trading to sell at that price; not counted in total
   dustCount: number; // tokens worth less than one US cent in total, hidden
+  riskyCount: number; // priced tokens with a "high" risk warning
   fetchedAt: string;
   sample: boolean;
 };

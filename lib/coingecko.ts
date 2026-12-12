@@ -1,6 +1,7 @@
 import "server-only";
 import { getConfig } from "./config";
 import type { Fiat, TokenInfo, TokenPrice } from "./types";
+import { authorityFlag, type PoolStats, type TokenSecurity } from "./risk";
 import { fiatFromExchangeRates } from "./valuation";
 import { mockCoinGecko } from "./mock";
 
@@ -77,10 +78,23 @@ export async function getTokenInfo(mints: string[]): Promise<Map<string, TokenIn
   const out = new Map<string, TokenInfo>();
   const batches = await Promise.all(
     chunk(mints, cfg.infoBatch).map((b) =>
-      cg(`/onchain/networks/solana/tokens/multi/${b.join(",")}?include=top_pools`, 3600).catch(() => null),
+      cg(`/onchain/networks/solana/tokens/multi/${b.join(",")}?include=top_pools`, 600).catch(() => null),
     ),
   );
   for (const json of batches) {
+    // With include=top_pools, the pools come back in "included": creation time, 24h price change, buys and sells.
+    const pools = new Map<string, PoolStats>();
+    for (const inc of json?.included ?? []) {
+      if (inc?.type !== "pool") continue;
+      const a = inc.attributes ?? {};
+      const created = a.pool_created_at ? Date.parse(a.pool_created_at) : NaN;
+      pools.set(inc.id, {
+        createdAt: isFinite(created) ? Math.floor(created / 1000) : null,
+        priceChange24hPct: num(a.price_change_percentage?.h24),
+        buys24h: num(a.transactions?.h24?.buys),
+        sells24h: num(a.transactions?.h24?.sells),
+      });
+    }
     for (const t of json?.data ?? []) {
       const a = t?.attributes ?? {};
       if (!a.address) continue;
@@ -92,6 +106,7 @@ export async function getTokenInfo(mints: string[]): Promise<Map<string, TokenIn
         image: a.image_url && a.image_url !== "missing.png" ? a.image_url : null,
         coingeckoId: a.coingecko_coin_id ?? null,
         topPool: pool ? pool.replace(/^solana_/, "") : null,
+        pool: pool ? pools.get(pool) ?? null : null,
       });
     }
   }
@@ -121,4 +136,30 @@ export async function getDailyCloses(mint: string, days: number, topPool: string
       await cg(`/onchain/networks/solana/pools/${topPool}/ohlcv/day?limit=${days}&currency=usd&token=${mint}`, 1800),
     );
   }
+}
+
+// Safety facts for one token: trust score, how concentrated the holders are, whether the
+// creator can still mint or freeze, and honeypot flags. GET /onchain/networks/solana/tokens/{address}/info
+// One call per token, so we only ask for a handful of the biggest small tokens, and cache for 6 hours.
+export async function getTokenSecurity(mints: string[]): Promise<Map<string, TokenSecurity>> {
+  const out = new Map<string, TokenSecurity>();
+  await Promise.all(
+    mints.map(async (mint) => {
+      try {
+        const a = (await cg(`/onchain/networks/solana/tokens/${mint}/info`, 21600))?.data?.attributes ?? {};
+        const hp = a.is_honeypot;
+        out.set(mint, {
+          gtScore: num(a.gt_score),
+          top10Pct: num(a.holders?.distribution_percentage?.top_10),
+          holders: num(a.holders?.count),
+          mintAuthority: authorityFlag(a.mint_authority),
+          freezeAuthority: authorityFlag(a.freeze_authority),
+          honeypot: hp === true || hp === "yes" ? true : hp === false || hp === "no" ? false : null,
+        });
+      } catch {
+        // Not fatal: the risk check just has fewer facts for this token.
+      }
+    }),
+  );
+  return out;
 }

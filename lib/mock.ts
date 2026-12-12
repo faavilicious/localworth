@@ -98,7 +98,21 @@ export function mockCoinGecko(path: string): any {
   }
   m = p.match(/^\/onchain\/networks\/solana\/tokens\/multi\/(.+)$/);
   if (m) {
+    const now = Date.now();
     return {
+      included: m[1]
+        .split(",")
+        .filter((a) => TOKENS[a])
+        .map((a) => ({
+          id: "solana_pool" + a.slice(0, 6),
+          type: "pool",
+          attributes: {
+            // TINY's pool is less than a day old and its price dropped hard: the risk check should flag it.
+            pool_created_at: new Date(a === TINY ? now - 20 * 3600e3 : now - 400 * 86400e3).toISOString(),
+            price_change_percentage: { h24: String(a === TINY ? -42 : TOKENS[a].ch) },
+            transactions: { h24: { buys: 120, sells: 140 } },
+          },
+        })),
       data: m[1]
         .split(",")
         .filter((a) => TOKENS[a])
@@ -108,6 +122,21 @@ export function mockCoinGecko(path: string): any {
           attributes: { address: a, name: TOKENS[a].name, symbol: TOKENS[a].symbol, image_url: null, coingecko_coin_id: TOKENS[a].cgId },
           relationships: { top_pools: { data: [{ id: "solana_pool" + a.slice(0, 6), type: "pool" }] } },
         })),
+    };
+  }
+  m = p.match(/^\/onchain\/networks\/solana\/tokens\/([^/]+)\/info$/);
+  if (m && TOKENS[m[1]]) {
+    const risky = m[1] === TINY;
+    return {
+      data: {
+        attributes: {
+          gt_score: risky ? 21.5 : 80,
+          holders: { count: risky ? 64 : 50000, distribution_percentage: { top_10: risky ? "78.2" : "20" } },
+          mint_authority: risky ? "yes" : "no",
+          freeze_authority: "no",
+          is_honeypot: "no",
+        },
+      },
     };
   }
   m = p.match(/^\/onchain\/networks\/solana\/tokens\/([^/]+)\/ohlcv\/day$/);

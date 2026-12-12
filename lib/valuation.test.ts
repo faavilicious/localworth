@@ -88,3 +88,27 @@ test("hard-to-sell and dust tokens stay out of the total", () => {
   assert.deepEqual(p.hardToSell.map((r) => r.mint).sort(), [B, C].sort());
   assert.equal(p.dustCount, 1);
 });
+
+test("risk warnings: honeypot leaves the total, money shown in the chosen currency", () => {
+  const ngn = { code: "ngn", name: "Nigerian Naira", unit: "₦", perUsd: 1500 };
+  const A = "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"; // small token with a thin pool
+  const H = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"; // flagged honeypot
+  const now = 2_000_000_000;
+  const p = buildPortfolio({
+    address: "x",
+    holdings: [A, H].map((mint) => ({ mint, amount: 100, decimals: 6 })),
+    prices: new Map([
+      [A, { usd: 1, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 5_000, volume24hUsd: 20_000, lastTrade: now - 60 }],
+      [H, { usd: 1, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 1e6, volume24hUsd: 20_000, lastTrade: now - 60 }],
+    ]),
+    info: new Map(),
+    fiat: ngn,
+    security: new Map([[H, { gtScore: 50, top10Pct: 10, holders: 5000, mintAuthority: false, freezeAuthority: false, honeypot: true }]]),
+    nowSec: now,
+  });
+  assert.deepEqual(p.rows.map((r) => r.mint), [A]);
+  assert.equal(p.rows[0].risk?.level, "caution");
+  assert.equal(p.rows[0].risk?.reasons[0].value, 5_000 * 1500);
+  assert.deepEqual(p.hardToSell.map((r) => r.mint), [H]);
+  assert.equal(p.hardToSell[0].risk?.level, "high");
+});

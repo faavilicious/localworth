@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
 import Chart from "./Chart";
 import { amount, guessCurrency, money, pct } from "./format";
+import { riskText } from "./riskText";
 
 type Currency = { code: string; name: string; unit: string };
 type PortfolioResponse = Portfolio & { pools: Record<string, string> };
@@ -22,6 +23,7 @@ export default function LocalWorth() {
   const [error, setError] = useState("");
   const [showUnpriced, setShowUnpriced] = useState(false);
   const [showHard, setShowHard] = useState(false);
+  const [openRisk, setOpenRisk] = useState<string | null>(null);
 
   useEffect(() => {
     if (!currency) setCurrency(localStorage.getItem("lw-currency") || guessCurrency());
@@ -95,6 +97,43 @@ export default function LocalWorth() {
     }
   }
 
+  function RiskBadge({ r }: { r: Row }) {
+    if (!r.risk) return null;
+    const high = r.risk.level === "high";
+    return (
+      <button
+        type="button"
+        className={high ? "badge risk-high" : "badge risk-caution"}
+        aria-expanded={openRisk === r.mint}
+        onClick={() => setOpenRisk(openRisk === r.mint ? null : r.mint)}
+        title="See why"
+      >
+        {high ? "⚠ risky" : "caution"}
+      </button>
+    );
+  }
+
+  function RiskDetail({ r, cols }: { r: Row; cols: number }) {
+    if (!r.risk || openRisk !== r.mint) return null;
+    return (
+      <tr className="risk-row">
+        <td colSpan={cols}>
+          <p className="risk-title">
+            {r.risk.level === "high" ? "Warning signs" : "Something to watch"} for {r.symbol}:
+          </p>
+          <ul>
+            {r.risk.reasons.map((x) => (
+              <li key={x.kind}>{riskText(x, cur.code, cur.unit)}</li>
+            ))}
+          </ul>
+          <p className="muted small">A warning to look closer, not financial advice. {CREDIT}</p>
+        </td>
+      </tr>
+    );
+  }
+
+  const cautionCount = data ? data.rows.filter((r) => r.risk).length : 0;
+
   const cur = data?.currency ?? currencies.find((c) => c.code === currency) ?? { code: currency || "usd", name: "", unit: "" };
   const up = (data?.change24h ?? 0) >= 0;
 
@@ -149,6 +188,12 @@ export default function LocalWorth() {
             <p className={up ? "change up" : "change down"}>
               {up ? "▲" : "▼"} {money(Math.abs(data.change24h), cur.code, cur.unit)} ({pct(data.change24hPct)}) in the last 24 hours
             </p>
+            {cautionCount > 0 && (
+              <p className="risk-summary">
+                ⚠ {cautionCount} token{cautionCount > 1 ? "s" : ""} in this wallet show{cautionCount > 1 ? "" : "s"} warning signs
+                {data.riskyCount > 0 ? ` (${data.riskyCount} look${data.riskyCount > 1 ? "" : "s"} risky)` : ""}. Tap a warning badge to see why.
+              </p>
+            )}
             {history === null ? <p className="muted">Loading chart…</p> : <Chart points={history} code={cur.code} unit={cur.unit} />}
             <p className="credit">{CREDIT}</p>
           </div>
@@ -170,13 +215,15 @@ export default function LocalWorth() {
               </thead>
               <tbody>
                 {data.rows.map((r) => (
-                  <tr key={r.mint}>
+                  <Fragment key={r.mint}>
+                  <tr>
                     <td>
                       <div className="token">
                         {r.image ? <img src={r.image} alt="" width={24} height={24} /> : <span className="dot-logo">{r.symbol[0]}</span>}
                         <div>
                           <strong>{r.symbol}</strong>
                           {r.longTail && <span className="badge" title="Small or newly listed token, priced from on-chain trading">long tail</span>}
+                          <RiskBadge r={r} />
                           <div className="muted small">{r.name}</div>
                         </div>
                       </div>
@@ -186,6 +233,8 @@ export default function LocalWorth() {
                     <td className="num">{money(r.value, cur.code, cur.unit, { small: true })}</td>
                     <td className={`num ${(r.change24hPct ?? 0) >= 0 ? "up" : "down"}`}>{pct(r.change24hPct)}</td>
                   </tr>
+                  <RiskDetail r={r} cols={5} />
+                  </Fragment>
                 ))}
               </tbody>
             </table>
@@ -221,14 +270,18 @@ export default function LocalWorth() {
                 <table>
                   <tbody>
                     {data.hardToSell.map((r) => (
-                      <tr key={r.mint}>
+                      <Fragment key={r.mint}>
+                      <tr>
                         <td>
                           <strong>{r.symbol}</strong>
+                          <RiskBadge r={r} />
                           <div className="muted small">{r.name}</div>
                         </td>
                         <td className="num">{amount(r.amount)}</td>
                         <td className="num muted">{money(r.value, cur.code, cur.unit, { small: true })}</td>
                       </tr>
+                      <RiskDetail r={r} cols={3} />
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
