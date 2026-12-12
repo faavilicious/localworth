@@ -13,6 +13,7 @@ export type SummaryFacts = {
   caution: number;
   hard: { count: number; quoted: string } | null;
   tokens: number;
+  wallets: number;
 };
 
 // Token symbols come from the blockchain and anyone can set them, so keep them short and plain.
@@ -59,23 +60,27 @@ export function summaryFacts(p: Portfolio, history?: HistoryPoint[] | null): Sum
     caution: p.rows.filter((r) => r.risk).length,
     hard: p.hardToSell.length ? { count: p.hardToSell.length, quoted: m(quoted) } : null,
     tokens: p.rows.length,
+    wallets: p.wallets?.length || 1,
   };
 }
 
 const s = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function summaryText(f: SummaryFacts): string[] {
-  if (f.tokens === 0) return ["This wallet holds nothing we could put a price on right now."];
+  const many = (f.wallets ?? 1) > 1;
+  const subject = many ? `These ${f.wallets} wallets together` : "This wallet";
+  const verb = many ? "are" : "is";
+  if (f.tokens === 0) return [`${subject} ${many ? "hold" : "holds"} nothing we could put a price on right now.`];
   const out: string[] = [];
   out.push(
     f.change
-      ? `This wallet is worth ${f.total}, ${f.change.dir} ${f.change.pct} (${f.change.amount}) since yesterday.`
-      : `This wallet is worth ${f.total}.`,
+      ? `${subject} ${verb} worth ${f.total}, ${f.change.dir} ${f.change.pct} (${f.change.amount}) since yesterday.`
+      : `${subject} ${verb} worth ${f.total}.`,
   );
   if (f.top && f.tokens > 1) {
     out.push(
       f.top.sharePct >= 50
-        ? `${f.top.sharePct}% of it is in ${f.top.symbol}, so ${f.top.symbol}'s price moves this wallet the most.`
+        ? `${f.top.sharePct}% of it is in ${f.top.symbol}, so ${f.top.symbol}'s price moves ${many ? "them" : "this wallet"} the most.`
         : `It's spread out: the biggest holding, ${f.top.symbol}, is ${f.top.sharePct}% of it.`,
     );
   }

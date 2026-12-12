@@ -40,7 +40,11 @@ export default function ShareCard({ data }: { data: Portfolio }) {
           {copied ? "Link copied" : "Copy link"}
         </button>
       </div>
-      <p className="muted small">The link shows this wallet&apos;s address, so share it only if you&apos;re happy for people to see it.</p>
+      <p className="muted small">
+        {(data.wallets?.length ?? 1) > 1
+          ? "The link shows these wallets' addresses, so share it only if you're happy for people to see them."
+          : "The link shows this wallet's address, so share it only if you're happy for people to see it."}
+      </p>
     </div>
   );
 }

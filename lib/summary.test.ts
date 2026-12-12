@@ -9,6 +9,7 @@ const row = (symbol: string, value: number, change24hPct: number, extra: Partial
 
 const base: Portfolio = {
   address: "x",
+  wallets: ["x"],
   currency: { code: "usd", name: "US Dollar", unit: "$" },
   total: 1000,
   change24h: 20,
@@ -41,4 +42,9 @@ test("empty wallet gets one plain sentence", () => {
 test("token symbols from the chain are cleaned before use", () => {
   assert.equal(safeSymbol("GO TO evil.com/claim!!"), "GOTOevilcomc");
   assert.equal(safeSymbol("🙏"), "a token");
+});
+
+test("several wallets are described together", () => {
+  const f = summaryFacts({ ...base, wallets: ["a", "b", "c"], address: "a,b,c" });
+  assert.match(summaryText(f)[0], /^These 3 wallets together are worth/);
 });

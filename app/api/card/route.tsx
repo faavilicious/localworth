@@ -2,7 +2,7 @@
 // A 1200x630 picture of the wallet's value, for sharing on X and other apps.
 import { NextRequest, NextResponse } from "next/server";
 import { ImageResponse } from "next/og";
-import { isSolanaAddress } from "@/lib/valuation";
+import { parseWallets } from "@/lib/wallets";
 import { BadInput, loadPortfolio } from "@/lib/portfolio";
 import { cardFacts, type CardFacts } from "@/lib/card";
 
@@ -13,11 +13,11 @@ const LOGO = `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#7e22ce"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#07060b"/><rect x="1.5" y="1.5" width="61" height="61" rx="13.5" fill="none" stroke="#2b2142" stroke-width="3"/><path d="M19 13 V45 H47" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 35 L34 28 L39 31 L46 21" fill="none" stroke="#e9d5ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="21" r="3.5" fill="#e9d5ff"/></svg>`,
 )}`;
 
-async function facts(address: string, currency: string) {
-  const key = `${address}:${currency}`;
+async function facts(wallets: string[], currency: string) {
+  const key = `${wallets.join(",")}:${currency}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.facts;
-  const f = cardFacts(await loadPortfolio(address, currency));
+  const f = cardFacts(await loadPortfolio(wallets, currency));
   cache.set(key, { at: Date.now(), facts: f });
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
   return f;
@@ -25,14 +25,14 @@ async function facts(address: string, currency: string) {
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
-  const address = (sp.get("address") || "").trim();
+  const wallets = parseWallets(sp.get("address") || "");
   const currency = (sp.get("currency") || "usd").toLowerCase();
-  if (!isSolanaAddress(address) || !/^[a-z]{3,4}$/.test(currency)) {
+  if (!wallets || !/^[a-z]{3,4}$/.test(currency)) {
     return NextResponse.json({ error: "Give a Solana wallet address and a currency." }, { status: 400 });
   }
   let f: CardFacts;
   try {
-    f = await facts(address, currency);
+    f = await facts(wallets, currency);
   } catch (e) {
     if (e instanceof BadInput) return NextResponse.json({ error: e.message }, { status: 400 });
     console.error(e);
@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
               <span style={{ color: "#a855f7" }}>Worth</span>
             </div>
           </div>
-          <div style={{ display: "flex", fontSize: 26, color: "#a59dbb" }}>Solana wallet · {f.wallet}</div>
+          <div style={{ display: "flex", fontSize: 26, color: "#a59dbb" }}>{f.walletTitle} · {f.wallet}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>

@@ -119,6 +119,7 @@ export function buildPortfolio(args: {
   const before = total - change24h;
   return {
     address,
+    wallets: address.split(","),
     currency: { code: fiat.code, name: fiat.name, unit: fiat.unit },
     total,
     change24h,

@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
 import Chart from "./Chart";
 import { amount, guessCurrency, money, pct } from "./format";
+import { shortAddress } from "@/lib/wallets";
 import { riskText } from "./riskText";
 import { summaryFacts, summaryText } from "@/lib/summary";
 
@@ -155,6 +156,7 @@ export default function LocalWorth() {
 
   const cur = data?.currency ?? currencies.find((c) => c.code === currency) ?? { code: currency || "usd", name: "", unit: "" };
   const up = (data?.change24h ?? 0) >= 0;
+  const wallets = data?.wallets ?? (data ? [data.address] : []);
 
   return (
     <main>
@@ -192,7 +194,7 @@ export default function LocalWorth() {
       >
         <input
           aria-label="Solana wallet address"
-          placeholder="Paste any Solana wallet address"
+          placeholder="Paste a Solana wallet address, or a few with commas"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           spellCheck={false}
@@ -222,14 +224,26 @@ export default function LocalWorth() {
         <section className="results">
           {data.sample && <p className="sample">Sample data for testing, not real prices.</p>}
           <div className="card total">
-            <p className="label">Wallet value in {cur.name || cur.code.toUpperCase()}</p>
+            <p className="label">
+              {wallets.length > 1 ? `Value of ${wallets.length} wallets added together` : "Wallet value"} in{" "}
+              {cur.name || cur.code.toUpperCase()}
+            </p>
+            {wallets.length > 1 && (
+              <p className="wallet-chips">
+                {wallets.map((w) => (
+                  <span key={w} className="chip" title={w}>
+                    {shortAddress(w)}
+                  </span>
+                ))}
+              </p>
+            )}
             <p className="big">{money(data.total, cur.code, cur.unit)}</p>
             <p className={up ? "change up" : "change down"}>
               {up ? "▲" : "▼"} {money(Math.abs(data.change24h), cur.code, cur.unit)} ({pct(data.change24hPct)}) in the last 24 hours
             </p>
             {cautionCount > 0 && (
               <p className="risk-summary">
-                ⚠ {cautionCount} token{cautionCount > 1 ? "s" : ""} in this wallet show{cautionCount > 1 ? "" : "s"} warning signs
+                ⚠ {cautionCount} token{cautionCount > 1 ? "s" : ""} in {wallets.length > 1 ? "these wallets" : "this wallet"} show{cautionCount > 1 ? "" : "s"} warning signs
                 {data.riskyCount > 0 ? ` (${data.riskyCount} look${data.riskyCount > 1 ? "" : "s"} risky)` : ""}. Tap a warning badge to see why.
               </p>
             )}

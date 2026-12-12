@@ -38,7 +38,8 @@ export type Row = {
 };
 
 export type Portfolio = {
-  address: string;
+  address: string; // one address, or several joined with commas
+  wallets: string[];
   currency: Omit<Fiat, "perUsd">;
   total: number;
   change24h: number;

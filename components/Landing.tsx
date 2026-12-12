@@ -36,7 +36,7 @@ export default function Landing({ onTry }: { onTry: () => void }) {
       <div className="card intro">
         <h2>How it works</h2>
         <ol>
-          <li>Paste any Solana wallet address, or connect your wallet. LocalWorth only reads the public address and never asks you to sign anything.</li>
+          <li>Paste any Solana wallet address, or connect your wallet. LocalWorth only reads the public address and never asks you to sign anything. Got more than one wallet? Paste up to 5, separated by commas, to see them added together.</li>
           <li>Pick your currency. LocalWorth guesses it from your browser and remembers your choice.</li>
           <li>See every token priced in your money, with today&apos;s change, a 7-day chart and warnings on risky small tokens.</li>
         </ol>

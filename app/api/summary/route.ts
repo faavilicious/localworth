@@ -2,8 +2,8 @@
 // Only runs when ANTHROPIC_API_KEY is set on the server. Without it the page keeps the
 // summary it builds itself, so the app works fully with no AI key.
 import { NextRequest, NextResponse } from "next/server";
+import { parseWallets } from "@/lib/wallets";
 import Anthropic from "@anthropic-ai/sdk";
-import { isSolanaAddress } from "@/lib/valuation";
 import { BadInput, loadPortfolio } from "@/lib/portfolio";
 import { summaryFacts, summaryText } from "@/lib/summary";
 
@@ -37,16 +37,17 @@ export async function GET(req: NextRequest) {
   if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ text: null, reason: "off" });
   const address = (req.nextUrl.searchParams.get("address") || "").trim();
   const currency = (req.nextUrl.searchParams.get("currency") || "usd").trim().toLowerCase();
-  if (!isSolanaAddress(address)) return NextResponse.json({ text: null }, { status: 400 });
+  const wallets = parseWallets(address);
+  if (!wallets) return NextResponse.json({ text: null }, { status: 400 });
 
-  const key = `${address}:${currency}`;
+  const key = `${wallets.join(",")}:${currency}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return NextResponse.json({ text: hit.text, by: "claude" });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (limited(ip)) return NextResponse.json({ text: null, reason: "busy" });
 
   try {
-    const portfolio = await loadPortfolio(address, currency);
+    const portfolio = await loadPortfolio(wallets, currency);
     const facts = summaryText(summaryFacts(portfolio));
     const client = new Anthropic({ timeout: 25_000, maxRetries: 1 });
     const res = await client.beta.messages.create({

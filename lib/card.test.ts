@@ -10,6 +10,7 @@ const row = (symbol: string, value: number) => ({
 test("card facts read well and clean symbols", () => {
   const f = cardFacts({
     address: "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+    wallets: ["86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY"],
     currency: { code: "usd", name: "US Dollar", unit: "$" },
     total: 1000, change24h: -25, change24hPct: -2.44,
     rows: [row("SOL", 970), row("evil.com", 25), row("TINY", 5)],

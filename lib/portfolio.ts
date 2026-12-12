@@ -1,6 +1,6 @@
 import "server-only";
 import { getFiatCurrencies, getOnchainPrices, getTokenInfo, getTokenSecurity } from "./coingecko";
-import { getHoldings } from "./solana";
+import { getHoldingsMany } from "./solana";
 import { buildPortfolio, isMajor, DUST_USD, LONG_TAIL_MCAP_USD } from "./valuation";
 import { getConfig } from "./config";
 import type { Portfolio } from "./types";
@@ -9,9 +9,11 @@ const SECURITY_LOOKUPS = 12;
 
 export class BadInput extends Error {}
 
-// Reads the wallet from Solana, prices it with CoinGecko and adds the risk check.
-export async function loadPortfolio(address: string, currency: string): Promise<Portfolio & { pools: Record<string, string> }> {
-  const [holdings, fiats] = await Promise.all([getHoldings(address), getFiatCurrencies()]);
+// Reads the wallet (or several, added together) from Solana, prices it with CoinGecko
+// and adds the risk check.
+export async function loadPortfolio(wallets: string[], currency: string): Promise<Portfolio & { pools: Record<string, string> }> {
+  const address = wallets.join(",");
+  const [holdings, fiats] = await Promise.all([getHoldingsMany(wallets), getFiatCurrencies()]);
   const fiat = fiats.find((f) => f.code === currency);
   if (!fiat) throw new BadInput(`Currency "${currency}" isn't supported.`);
   const mints = holdings.map((h) => h.mint);

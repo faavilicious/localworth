@@ -51,3 +51,14 @@ export async function getHoldings(owner: string): Promise<Holding[]> {
   }
   return [...byMint.values()].slice(0, MAX_TOKENS);
 }
+
+/** Holdings of several wallets added together, token by token. */
+export async function getHoldingsMany(owners: string[]): Promise<Holding[]> {
+  const lists = await Promise.all(owners.map(getHoldings));
+  const byMint = new Map<string, Holding>();
+  for (const h of lists.flat()) {
+    const prev = byMint.get(h.mint);
+    byMint.set(h.mint, { ...h, amount: (prev?.amount ?? 0) + h.amount });
+  }
+  return [...byMint.values()].slice(0, MAX_TOKENS);
+}

@@ -18,6 +18,8 @@ Built for the Long Tail hackathon (CoinGecko API x Superteam), Consumer Apps tra
 - **In plain words:** a short summary of the wallet (total, today's change, biggest holding, the week, risky tokens) written from the numbers on the page. With an optional Anthropic API key, Claude rewords it more naturally; without one, the free built-in summary shows.
 - **Price alerts in your money:** tap the bell next to a token, pick above or below and a price in your currency. LocalWorth checks every minute while it's open in a tab and shows a browser notification when the price gets there. Alerts are saved only in your browser, with no account.
 - **Share card for X:** a picture of the wallet's value in your currency, with its biggest holdings and the LocalWorth logo. Post it on X, download it, or copy the link; a shared link shows the card as its preview.
+- **Several wallets together:** paste up to 5 addresses separated by commas and see them added up as one, token by token.
+- **Light or dark:** purple and black by default, with a light mode switch in the corner. The choice is remembered in your browser.
 - **Shareable links:** the page address holds the wallet and currency, e.g. `/?address=...&currency=ngn`.
 
 Every screen that shows CoinGecko data carries the credit **"Data by Coingecko API"**.

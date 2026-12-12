@@ -3,6 +3,9 @@
 import type { Portfolio } from "./types";
 import { money } from "../components/format.ts";
 import { safeSymbol } from "./summary.ts";
+import { shortAddress, walletLabel } from "./wallets.ts";
+
+export { shortAddress };
 
 export type CardFacts = {
   label: string; // "Wallet value in Nigerian Naira"
@@ -11,12 +14,9 @@ export type CardFacts = {
   up: boolean;
   top: { symbol: string; share: string }[]; // biggest holdings, up to 3
   tokens: string; // "27 tokens priced"
-  wallet: string; // "86xC…2MMY"
+  wallet: string; // "86xC…2MMY" or "3 wallets"
+  walletTitle: string; // "Solana wallet", or "Solana" before "3 wallets"
 };
-
-export function shortAddress(a: string) {
-  return a.length > 10 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a;
-}
 
 export function cardFacts(p: Portfolio): CardFacts {
   const { code, unit, name } = p.currency;
@@ -29,13 +29,16 @@ export function cardFacts(p: Portfolio): CardFacts {
           return { symbol: safeSymbol(r.symbol), share: share >= 1 ? `${Math.round(share)}%` : "<1%" };
         })
       : [];
+  const wallets = p.wallets?.length ? p.wallets : [p.address];
+  const many = wallets.length > 1;
   return {
-    label: `Wallet value in ${name || code.toUpperCase()}`,
+    label: `${many ? "Value of these wallets" : "Wallet value"} in ${name || code.toUpperCase()}`,
     total: money(p.total, code, unit),
     change: `${pctText}(${up ? "+" : "-"}${money(Math.abs(p.change24h), code, unit)}) in 24 hours`,
     up,
     top,
     tokens: `${p.rows.length} token${p.rows.length === 1 ? "" : "s"} priced`,
-    wallet: shortAddress(p.address),
+    wallet: walletLabel(wallets),
+    walletTitle: many ? "Solana" : "Solana wallet",
   };
 }
