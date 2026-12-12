@@ -162,6 +162,21 @@ export function mockCoinGecko(path: string): any {
   }
   m = p.match(/^\/onchain\/networks\/solana\/tokens\/([^/]+)\/ohlcv\/day$/);
   if (m && TOKENS[m[1]]) return { data: { attributes: { ohlcv_list: series(TOKENS[m[1]].usd, TOKENS[m[1]].ch) } } };
+  m = p.match(/^\/onchain\/networks\/solana\/(?:tokens|pools)\/([^/]+)\/ohlcv\/(hour|minute)$/);
+  if (m) {
+    const q = new URLSearchParams(path.split("?")[1] ?? "");
+    const mint = TOKENS[m[1]] ? m[1] : q.get("token") || "";
+    const t = TOKENS[mint];
+    if (!t) throw Object.assign(new Error("mock: no sample data for " + p), { status: 404 });
+    const step = (m[2] === "minute" ? 60 : 3600) * (Number(q.get("aggregate")) || 1);
+    const n = Number(q.get("limit")) || 100;
+    const now = Math.floor(Date.now() / 1000 / step) * step;
+    const list = Array.from({ length: n }, (_, i) => {
+      const c = t.usd * (1 + Math.sin(i / 7 + t.usd) * 0.05 - (t.ch / 100) * (i / n));
+      return [now - i * step, c, c, c, i === 0 ? t.usd : c, 1000];
+    });
+    return { data: { attributes: { ohlcv_list: list } } };
+  }
   if (p === "/onchain/search/pools") {
     const q = (new URLSearchParams(path.split("?")[1]).get("query") || "").toLowerCase();
     const hits = Object.entries(TOKENS).filter(([, t]) => t.symbol.toLowerCase().includes(q) || t.name.toLowerCase().includes(q));

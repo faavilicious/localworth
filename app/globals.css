@@ -307,3 +307,27 @@ html, body { overflow-x: clip; }
   .market-price { font-size: 24px; }
   .mchart svg { max-height: 200px; }
 }
+
+/* Token lookup in the Market section */
+.lookup { margin-top: 16px; }
+.lookup-sub { margin: 4px 0 0; max-width: 60ch; }
+.lookup-result { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lookup-token { display: flex; align-items: center; gap: 10px; }
+.lookup-token img, .lookup-token .dot-logo { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+.lookup-token .market-name { overflow-wrap: anywhere; }
+.mline.pick { stroke: var(--accent); }
+.lookup-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.lookup-facts div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: rgba(168,85,247,.05); }
+.lookup-facts dt { font-size: 12px; color: var(--muted); }
+.lookup-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.lookup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lookup-actions button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.lookup-actions button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 600; }
+.lookup-actions button[aria-expanded="true"] { border-color: var(--accent); }
+.lookup-risk { border-left: 3px solid var(--risk); padding: 6px 12px; border-radius: 6px; background: rgba(248,81,73,.06); }
+.lookup-risk ul { margin: 6px 0; padding-left: 18px; }
+.alert-row.inline { background: rgba(168,85,247,.07); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .lookup-facts { grid-template-columns: 1fr 1fr; }
+  .lookup .market-head { flex-wrap: wrap; }
+}

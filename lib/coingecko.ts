@@ -5,6 +5,7 @@ import { authorityFlag, type PoolStats, type TokenSecurity } from "./risk";
 import { fiatFromExchangeRates } from "./valuation";
 import { mockCoinGecko } from "./mock";
 import { tokensFromPoolSearch, type FoundToken } from "./watchlist";
+import { closesFromOhlcv, type OhlcvPlan } from "./tokenview";
 
 export class CoinGeckoError extends Error {
   constructor(public status: number, message: string) {
@@ -137,6 +138,26 @@ export async function getDailyCloses(mint: string, days: number, topPool: string
       await cg(`/onchain/networks/solana/pools/${topPool}/ohlcv/day?limit=${days}&currency=usd&token=${mint}`, 1800),
     );
   }
+}
+
+// Price history in USD for any Solana token from on-chain trades, for the token lookup chart.
+// Token OHLCV (Analyst plan and up) first, then the token's top pool OHLCV (all plans).
+// Returns [unix ms, close in USD] pairs, oldest first.
+export async function getTokenCloses(mint: string, plan: OhlcvPlan, topPool: string | null): Promise<[number, number][]> {
+  const q = `aggregate=${plan.aggregate}&limit=${plan.limit}&currency=usd&include_empty_intervals=true`;
+  const ttl = plan.timeframe === "minute" ? 120 : 900;
+  try {
+    const out = closesFromOhlcv(
+      (await cg(`/onchain/networks/solana/tokens/${mint}/ohlcv/${plan.timeframe}?${q}`, ttl))?.data?.attributes?.ohlcv_list,
+    );
+    if (out.length >= 2 || !topPool) return out;
+  } catch (e) {
+    if (!topPool) throw e;
+  }
+  return closesFromOhlcv(
+    (await cg(`/onchain/networks/solana/pools/${topPool}/ohlcv/${plan.timeframe}?${q}&token=${mint}`, ttl))?.data?.attributes
+      ?.ohlcv_list,
+  );
 }
 
 // Price history of a listed coin (SOL, BTC, USDC, USDT) straight in the chosen currency.

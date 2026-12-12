@@ -134,16 +134,18 @@ export function AlertForm({
   mint,
   price,
   cur,
-  cols,
+  cols = 1,
   full,
   onAdd,
   onClose,
+  inline,
 }: {
   symbol: string;
   mint: string;
   price: number | null;
   cur: CurrencyLike;
-  cols: number;
+  cols?: number;
+  inline?: boolean;
   full: boolean;
   onAdd: (a: Omit<PriceAlert, "id" | "createdAt">) => Promise<boolean>;
   onClose: () => void;
@@ -152,9 +154,8 @@ export function AlertForm({
   const [text, setText] = useState(price ? String(Number(price.toPrecision(4))) : "");
   const [msg, setMsg] = useState("");
   const target = parseTarget(text);
-  return (
-    <tr className="alert-row">
-      <td colSpan={cols}>
+  const body = (
+    <>
         <form
           className="alert-form"
           onSubmit={async (e) => {
@@ -195,7 +196,12 @@ export function AlertForm({
         <p className="muted small">
           Now {money(price, cur.code, cur.unit, { small: true })} each. {msg || "Your browser will ask once if it may show notifications."}
         </p>
-      </td>
+    </>
+  );
+  if (inline) return <div className="alert-row inline">{body}</div>;
+  return (
+    <tr className="alert-row">
+      <td colSpan={cols}>{body}</td>
     </tr>
   );
 }

@@ -1,4 +1,5 @@
 import MarketSection from "./MarketSection";
+import type { PriceAlert } from "@/lib/alerts";
 
 // The home page shown before a wallet is loaded.
 const FEATURES: { title: string; text: string; icon: string }[] = [
@@ -77,8 +78,12 @@ const STEPS: { title: string; text: string }[] = [
 // The home page parts shown under the search box before a wallet is loaded.
 export default function Landing({
   cur,
+  alertsFull,
+  onAddAlert,
 }: {
   cur: { code: string; unit: string; name?: string };
+  alertsFull: boolean;
+  onAddAlert: (a: Omit<PriceAlert, "id" | "createdAt">) => Promise<boolean>;
 }) {
   return (
     <>
@@ -91,7 +96,7 @@ export default function Landing({
         ))}
       </section>
 
-      <MarketSection cur={cur} />
+      <MarketSection cur={cur} alertsFull={alertsFull} onAddAlert={onAddAlert} />
 
       <section id="features" className="landing-section">
         <p className="eyebrow">Features</p>

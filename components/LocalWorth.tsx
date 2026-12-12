@@ -569,7 +569,7 @@ export default function LocalWorth() {
         </div>
       )}
 
-      {home && <Landing cur={currency ? cur : { code: "", unit: "" }} />}
+      {home && <Landing cur={currency ? cur : { code: "", unit: "" }} alertsFull={al.full} onAddAlert={al.add} />}
 
       {!loading && (
         <section id="watchlist" className="anchor">

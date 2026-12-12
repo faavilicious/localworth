@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
   MAX_WATCH,
+  WATCH_EVENT,
   WATCH_KEY,
   addToWatchlist,
   parseWatchlist,
@@ -47,10 +48,16 @@ export default function Watchlist({
   const searchSeq = useRef(0);
 
   useEffect(() => {
-    try {
-      setList(parseWatchlist(localStorage.getItem(WATCH_KEY)));
-    } catch {}
+    const load = () => {
+      try {
+        setList(parseWatchlist(localStorage.getItem(WATCH_KEY)));
+      } catch {}
+    };
+    load();
     setReady(true);
+    // The token lookup in the Market section can add to the watchlist too.
+    window.addEventListener(WATCH_EVENT, load);
+    return () => window.removeEventListener(WATCH_EVENT, load);
   }, []);
 
   const save = useCallback((next: WatchItem[]) => {

@@ -1,6 +1,7 @@
 // Watchlist: tokens someone follows without a wallet. Saved only in their browser.
 export const WATCH_KEY = "lw-watchlist";
 export const MAX_WATCH = 20;
+export const WATCH_EVENT = "lw-watchlist-changed";
 
 export type WatchItem = { mint: string; symbol: string; name: string };
 

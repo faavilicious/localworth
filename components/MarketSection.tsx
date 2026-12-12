@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import MarketChart from "./MarketChart";
+import TokenLookup from "./TokenLookup";
+import type { PriceAlert } from "@/lib/alerts";
 import { money, pct } from "./format";
 import { MARKET_DAYS, type MarketDays, type MarketSeries } from "@/lib/market";
 
@@ -81,8 +83,12 @@ function CoinCard({
 // SOL, BTC, ETH and the dollar coins in the visitor's own money, with 1D / 7D / 30D buttons.
 export default function MarketSection({
   cur,
+  alertsFull,
+  onAddAlert,
 }: {
   cur: { code: string; unit: string; name?: string };
+  alertsFull: boolean;
+  onAddAlert: (a: Omit<PriceAlert, "id" | "createdAt">) => Promise<boolean>;
 }) {
   const [days, setDays] = useState<MarketDays>(7);
   const [data, setData] = useState<Data | null>(null);
@@ -191,6 +197,7 @@ export default function MarketSection({
           </div>
         </div>
       )}
+      {cur.code && <TokenLookup cur={cur} alertsFull={alertsFull} onAddAlert={onAddAlert} />}
       <p className="muted small credit">Data by Coingecko API</p>
     </section>
   );
