@@ -540,7 +540,7 @@ export default function LocalWorth() {
                         </td>
                         <td className="num">{amount(r.amount)}</td>
                         <td className="num muted">
-                          {money(r.value, cur.code, cur.unit, { small: true })}
+                          {money(r.value, cur.code, cur.unit, { small: true }).replace(/\u00a0/g, " ")}
                         </td>
                       </tr>
                       <RiskDetail r={r} cols={3} />

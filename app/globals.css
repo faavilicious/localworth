@@ -267,5 +267,5 @@ html, body { overflow-x: clip; }
 @media (max-width: 640px) {
   .hard-table th:first-child, .hard-table td:first-child { width: 44%; }
   .hard-table th:last-child, .hard-table td:last-child { width: auto; }
-  .hard-table td.num { white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
+  .hard-table td.num { white-space: normal; overflow-wrap: normal; word-break: keep-all; font-size: 14px; }
 }
