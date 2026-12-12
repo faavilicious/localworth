@@ -149,7 +149,7 @@ export default function Watchlist({
                 <span>
                   <strong>{t.symbol}</strong> <span className="muted small">{t.name}</span>
                   {t.lookalike && (
-                    <span className="badge risk" title="Another token in this list has the same symbol and far more trading, so this one could be a copy">
+                    <span className="badge risk" title="Another token in this list has the same symbol and is the listed or bigger one, so this one could be a copy">
                       possible copy
                     </span>
                   )}

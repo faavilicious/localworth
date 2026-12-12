@@ -6,6 +6,7 @@ import ShareCard from "./ShareCard";
 import Landing, { EXAMPLE_WALLET } from "./Landing";
 import { AlertForm, AlertHits, AlertsCard, useAlerts } from "./Alerts";
 import Watchlist from "./Watchlist";
+import PriceTicker from "./PriceTicker";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
 import Chart from "./Chart";
@@ -161,6 +162,7 @@ export default function LocalWorth() {
 
   return (
     <main>
+      <PriceTicker cur={currency ? cur : { code: "", unit: "" }} />
       <header className="top">
         <div className="brand-row">
           <h1>

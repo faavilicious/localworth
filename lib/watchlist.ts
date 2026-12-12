@@ -7,7 +7,8 @@ export type WatchItem = { mint: string; symbol: string; name: string };
 export type FoundToken = WatchItem & {
   image: string | null;
   liquidityUsd: number | null;
-  lookalike?: boolean; // shares its symbol with a bigger token in the results, so it could be a copy
+  listed?: boolean; // has its own CoinGecko coin page
+  lookalike?: boolean; // shares its symbol with a listed or bigger token in the results, so it could be a copy
 };
 
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -77,15 +78,18 @@ export function tokensFromPoolSearch(json: any, query: string, limit = 8): Found
         name: name || symbol || "Unknown token",
         image: t.image_url && t.image_url !== "missing.png" ? t.image_url : null,
         liquidityUsd: liq,
+        listed: !!t.coingecko_coin_id,
       });
     }
   }
   const all = [...best.values()];
   const exact = (t: FoundToken) => (t.symbol.toLowerCase() === q ? 1 : 0);
-  all.sort((a, b) => exact(b) - exact(a) || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0));
+  all.sort((a, b) => exact(b) - exact(a) || (b.listed ? 1 : 0) - (a.listed ? 1 : 0) || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0));
   const top = all.slice(0, limit);
   const seenSymbol = new Set<string>();
-  for (const t of [...top].sort((a, b) => (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))) {
+  // The token with its own CoinGecko listing counts as the original; pool size alone can be faked.
+  const rank = (t: FoundToken) => (t.listed ? 1 : 0);
+  for (const t of [...top].sort((a, b) => rank(b) - rank(a) || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))) {
     const k = t.symbol.toLowerCase();
     if (seenSymbol.has(k)) t.lookalike = true;
     seenSymbol.add(k);

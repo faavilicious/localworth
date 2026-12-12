@@ -60,3 +60,24 @@ test("a smaller token with the same symbol is marked as a possible copy", () => 
   assert.equal(found[0].lookalike, undefined);
   assert.equal(found[1].lookalike, true);
 });
+
+test("a token listed on CoinGecko beats a copy with a bigger pool", () => {
+  const pool = (mint: string, usd: string) => ({
+    attributes: { reserve_in_usd: usd },
+    relationships: { base_token: { data: { id: "solana_" + mint } }, quote_token: { data: { id: "solana_" + SOL } } },
+  });
+  const found = tokensFromPoolSearch(
+    {
+      data: [pool(A, "200000000"), pool(B, "2000000")],
+      included: [
+        { id: "solana_" + A, type: "token", attributes: { address: A, name: "Cat", symbol: "CAT" } },
+        { id: "solana_" + B, type: "token", attributes: { address: B, name: "Cat", symbol: "CAT", coingecko_coin_id: "cat" } },
+      ],
+    },
+    "cat",
+  );
+  assert.equal(found[0].mint, B);
+  assert.equal(found[0].lookalike, undefined);
+  assert.equal(found[1].mint, A);
+  assert.equal(found[1].lookalike, true);
+});
