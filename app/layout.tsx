@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description:
     "See what any Solana wallet is worth in your local currency, small long-tail tokens included. Data by Coingecko API.",
 };
+
+export const viewport: Viewport = { themeColor: "#07060b", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

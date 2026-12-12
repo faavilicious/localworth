@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Logo from "./Logo";
 import ShareCard from "./ShareCard";
+import Landing, { EXAMPLE_WALLET } from "./Landing";
 import { AlertForm, AlertHits, AlertsCard, useAlerts } from "./Alerts";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { HistoryPoint, Portfolio, Row } from "@/lib/types";
@@ -160,7 +161,19 @@ export default function LocalWorth() {
             Local<span>Worth</span>
           </span>
         </h1>
-        <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
+        {data || loading ? (
+          <p className="tagline">What your Solana wallet is worth, in your own money. Small tokens too.</p>
+        ) : (
+          <div className="hero">
+            <p className="hero-title">
+              Your Solana wallet, <span>in your own money.</span>
+            </p>
+            <p className="hero-text">
+              See what any wallet is worth in naira, rupees, pesos or about 80 other currencies. Small long-tail tokens
+              included, with a warning when one looks risky.
+            </p>
+          </div>
+        )}
       </header>
 
       <form
@@ -240,8 +253,8 @@ export default function LocalWorth() {
               <thead>
                 <tr>
                   <th>Token</th>
-                  <th className="num">Amount</th>
-                  <th className="num">Price</th>
+                  <th className="num wide">Amount</th>
+                  <th className="num wide">Price</th>
                   <th className="num">Value</th>
                   <th className="num">24h</th>
                 </tr>
@@ -271,9 +284,14 @@ export default function LocalWorth() {
                         </div>
                       </div>
                     </td>
-                    <td className="num">{amount(r.amount)}</td>
-                    <td className="num">{money(r.price, cur.code, cur.unit, { small: true })}</td>
-                    <td className="num">{money(r.value, cur.code, cur.unit, { small: true })}</td>
+                    <td className="num wide">{amount(r.amount)}</td>
+                    <td className="num wide">{money(r.price, cur.code, cur.unit, { small: true })}</td>
+                    <td className="num">
+                      {money(r.value, cur.code, cur.unit, { small: true })}
+                      <div className="muted small narrow">
+                        {amount(r.amount)} × {money(r.price, cur.code, cur.unit, { small: true })}
+                      </div>
+                    </td>
                     <td className={`num ${(r.change24hPct ?? 0) >= 0 ? "up" : "down"}`}>{pct(r.change24hPct)}</td>
                   </tr>
                   <RiskDetail r={r} cols={5} />
@@ -349,15 +367,13 @@ export default function LocalWorth() {
 
       <AlertsCard alerts={al.alerts} prices={al.prices} permission={al.permission} units={units} onRemove={al.remove} />
 
-      {!data && !loading && !error && (
-        <section className="card intro">
-          <h2>How it works</h2>
-          <ol>
-            <li>Paste a Solana wallet address, or connect your wallet (we only read the address).</li>
-            <li>Pick your currency. About 80 are supported, from naira and rupees to pesos and euros.</li>
-            <li>See every token priced in your money, including small tokens most wallets leave blank.</li>
-          </ol>
-        </section>
+      {!data && !loading && (
+        <Landing
+          onTry={() => {
+            setAddress(EXAMPLE_WALLET);
+            load(EXAMPLE_WALLET, currency);
+          }}
+        />
       )}
 
       <footer>
