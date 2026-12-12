@@ -108,14 +108,15 @@ export function useAlerts(units: Record<string, string>) {
   }, [pending, check]);
 
   const add = useCallback(
-    async (a: Omit<PriceAlert, "id" | "createdAt">) => {
+    async (a: Omit<PriceAlert, "id" | "createdAt">): Promise<boolean> => {
       if (alertsRef.current.length >= MAX_ALERTS) return false;
       save([...alertsRef.current, { ...a, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, createdAt: Date.now() }]);
       registerWorker();
+      // Ask in the background so the form can close straight away.
       if (canNotify() && Notification.permission === "default") {
-        try {
-          setPermission(await Notification.requestPermission());
-        } catch {}
+        Notification.requestPermission()
+          .then(setPermission)
+          .catch(() => {});
       }
       return true;
     },
