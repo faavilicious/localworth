@@ -98,7 +98,7 @@ test("risk warnings: honeypot leaves the total, money shown in the chosen curren
     address: "x",
     holdings: [A, H].map((mint) => ({ mint, amount: 100, decimals: 6 })),
     prices: new Map([
-      [A, { usd: 1, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 5_000, volume24hUsd: 20_000, lastTrade: now - 60 }],
+      [A, { usd: 1, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 4_000, volume24hUsd: 20_000, lastTrade: now - 60 }],
       [H, { usd: 1, change24hPct: 0, marketCapUsd: 1e6, reserveUsd: 1e6, volume24hUsd: 20_000, lastTrade: now - 60 }],
     ]),
     info: new Map(),
@@ -108,7 +108,7 @@ test("risk warnings: honeypot leaves the total, money shown in the chosen curren
   });
   assert.deepEqual(p.rows.map((r) => r.mint), [A]);
   assert.equal(p.rows[0].risk?.level, "caution");
-  assert.equal(p.rows[0].risk?.reasons[0].value, 5_000 * 1500);
+  assert.equal(p.rows[0].risk?.reasons[0].value, 4_000 * 1500);
   assert.deepEqual(p.hardToSell.map((r) => r.mint), [H]);
   assert.equal(p.hardToSell[0].risk?.level, "high");
 });

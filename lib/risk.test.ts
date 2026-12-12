@@ -29,10 +29,14 @@ test("new, crashing, concentrated token is high risk", () => {
   assert.ok(!kinds.includes("quiet"));
 });
 
+test("low trading alone gets no badge", () => {
+  assert.equal(assessRisk({ reserveUsd: 50_000, volume24hUsd: 100, nowSec: now }), null);
+});
+
 test("one mild sign is only a caution", () => {
-  const r = assessRisk({ reserveUsd: 50_000, volume24hUsd: 100, nowSec: now })!;
+  const r = assessRisk({ reserveUsd: 3_000, volume24hUsd: 100, nowSec: now })!;
   assert.equal(r.level, "caution");
-  assert.deepEqual(r.reasons.map((x) => x.kind), ["quiet"]);
+  assert.deepEqual(r.reasons.map((x) => x.kind).sort(), ["quiet", "thin"]);
 });
 
 test("freeze authority alone is high risk and listed first", () => {

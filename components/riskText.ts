@@ -25,6 +25,7 @@ export function riskText(r: RiskReason, code: string, unit: string): string {
     case "thin":
       return `Only ${money(v, code, unit)} sits in its trading pools, so selling even a little can drop the price.`;
     case "quiet":
+      if (v < 0.01) return "Nobody traded it in the last 24 hours.";
       return `Only ${money(v, code, unit)} of it was traded in the last 24 hours.`;
     case "new":
       return `It started trading ${age(v)} ago. Many new tokens fail in their first days.`;

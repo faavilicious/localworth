@@ -39,7 +39,7 @@ const WEIGHT: Record<RiskKind, number> = {
   honeypot: 3, freeze: 3, mint: 1, concentrated: 1, fewHolders: 1, thin: 1, quiet: 1, new: 1, crash: 1, sellers: 1, lowScore: 1,
 };
 
-export const THIN_RESERVE_USD = 10_000;
+export const THIN_RESERVE_USD = 5_000;
 export const QUIET_VOLUME_USD = 500;
 export const NEW_POOL_SECONDS = 3 * 86400;
 
@@ -75,7 +75,8 @@ export function assessRisk(args: {
   }
   if (s?.gtScore != null && s.gtScore < 30) reasons.push({ kind: "lowScore", value: Math.round(s.gtScore) });
 
-  if (!reasons.length) return null;
+  // Low trading alone is common for small tokens and not worth a badge.
+  if (!reasons.length || reasons.every((r) => r.kind === "quiet")) return null;
   const score = reasons.reduce((t, r) => t + WEIGHT[r.kind] + (extra[r.kind] ?? 0), 0);
   // Most serious first.
   reasons.sort((a, b) => WEIGHT[b.kind] + (extra[b.kind] ?? 0) - (WEIGHT[a.kind] + (extra[a.kind] ?? 0)));
