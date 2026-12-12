@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 
 const KEY = "lw-theme";
 
-/** Light / dark switch. Dark (purple and black) is the default; the choice is kept in this browser. */
+/** Light / dark switch. Light (purple on white) is the default; the choice is kept in this browser. */
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   }, []);
 
   function flip() {
